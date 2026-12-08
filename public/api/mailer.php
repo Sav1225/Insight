@@ -7,7 +7,36 @@ declare(strict_types=1);
 
 function mail_enabled(): bool
 {
+    if (MAIL_DRIVER === 'brevo') return BREVO_API_KEY !== '' && valid_email(MAIL_FROM);
     return MAIL_USER !== '' && MAIL_PASS !== '' && MAIL_HOST !== '';
+}
+
+/** Send through Brevo's HTTPS API (no SMTP port needed). Returns true on success. */
+function send_mail_brevo(string $to, string $subject, string $html, string $text): bool
+{
+    $payload = json_encode([
+        'sender'      => ['name' => mail_clean_header(MAIL_FROM_NAME), 'email' => mail_clean_header(MAIL_FROM)],
+        'to'          => [['email' => $to]],
+        'subject'     => mail_clean_header($subject),
+        'htmlContent' => $html,
+        'textContent' => $text,
+    ], JSON_UNESCAPED_UNICODE);
+    $ch = curl_init(BREVO_API_URL);
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => $payload,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT        => 20,
+        CURLOPT_HTTPHEADER     => ['api-key: ' . BREVO_API_KEY, 'Content-Type: application/json', 'Accept: application/json'],
+    ]);
+    $body = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $err  = curl_error($ch);
+    curl_close($ch);
+    if ($code >= 200 && $code < 300) return true;
+    error_log('inSight mailer (brevo): HTTP ' . $code . ' ' . ($err !== '' ? $err : substr((string)$body, 0, 300)));
+    return false;
 }
 
 /** Read one (possibly multi-line) SMTP reply. Returns [code, text]. */
@@ -47,6 +76,7 @@ function send_mail(string $to, string $subject, string $html, string $text): boo
     if (!mail_enabled()) return false;
     $to = mail_clean_header($to);
     if (!valid_email($to)) return false;
+    if (MAIL_DRIVER === 'brevo') return send_mail_brevo($to, $subject, $html, $text);
     $from = mail_clean_header(MAIL_FROM !== '' ? MAIL_FROM : MAIL_USER);
 
     $fp = null;
