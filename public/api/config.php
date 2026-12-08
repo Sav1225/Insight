@@ -47,6 +47,11 @@ defined('TOTP_ISSUER') or define('TOTP_ISSUER', env('TOTP_ISSUER', 'inSight'));
  * Gmail: smtp.gmail.com, 587, tls, and an "App password" as MAIL_PASS (not your normal password).
  * Leave MAIL_USER / MAIL_PASS empty to switch email off.
  */
+/* MAIL_DRIVER: 'smtp' (default, your own mailbox) or 'brevo' (HTTPS API, works on hosts that block SMTP ports such as Render's free plan).
+ * Brevo: BREVO_API_KEY = API key (brevo.com -> SMTP & API -> API keys); MAIL_FROM = a sender address you verified in Brevo. */
+defined('MAIL_DRIVER')     or define('MAIL_DRIVER', strtolower(env('MAIL_DRIVER', 'smtp')));
+defined('BREVO_API_KEY')   or define('BREVO_API_KEY', env('BREVO_API_KEY'));
+defined('BREVO_API_URL')   or define('BREVO_API_URL', env('BREVO_API_URL', 'https://api.brevo.com/v3/smtp/email'));
 defined('MAIL_HOST')       or define('MAIL_HOST', env('MAIL_HOST', 'smtp.gmail.com'));
 defined('MAIL_PORT')       or define('MAIL_PORT', (int)env('MAIL_PORT', '587'));
 defined('MAIL_SECURE')     or define('MAIL_SECURE', env('MAIL_SECURE', 'tls'));     // 'tls' | 'ssl' | 'none'
