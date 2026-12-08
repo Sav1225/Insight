@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>inSight | Log in (no MFA)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+      color: #1f2937;
+      background: linear-gradient(90deg, #8b3150 0%, #6b1f3d 50%, #2e1020 100%);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 40px;
+      gap: 24px;
+    }
+
+    /* ---------- LEFT SIDE ---------- */
+    .brand-side { display: flex; justify-content: center; }
+
+    .logo-circle {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffd6ec 100%);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .logo-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* ---------- RIGHT SIDE (CARD) ---------- */
+    .form-side { display: flex; justify-content: center; }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .mode-pill {
+      display: block;
+      width: fit-content;
+      margin: 0 auto 14px;
+      padding: 5px 12px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #6b1f3d;
+      background: #f3e6ec;
+      border: 1px dashed #c79ab0;
+      border-radius: 999px;
+    }
+
+    h1 { text-align: center; font-size: 28px; font-weight: 700; }
+
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+      margin: 8px 0 28px;
+    }
+
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 18px;
+      font-family: inherit;
+    }
+    input:focus { outline: 2px solid #6b1f3d; background: #ffffff; }
+
+    /* Password + eye icon */
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 44px; }
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+    }
+
+    .forgot {
+      display: block;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b1f3d;
+      text-decoration: none;
+      margin-top: -6px;
+      margin-bottom: 18px;
+    }
+
+    .error {
+      color: #b91c1c;
+      font-size: 13px;
+      min-height: 18px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .error.success { color: #15803d; }
+
+    /* Log in button */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #6b1f3d;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(107, 31, 61, 0.35);
+    }
+    .btn-primary:hover { background: #561830; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.signup { margin-top: 28px; text-align: center; font-size: 14px; color: #6b7280; }
+    .signup a { color: #6b1f3d; font-weight: 700; text-decoration: none; }
+
+    .back-link {
+      display: block;
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7a1d41;
+      text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    /* ---------- MOBILE ---------- */
+    @media (max-width: 800px) {
+      .page { grid-template-columns: 1fr; padding: 20px; }
+      .logo-circle { width: 160px; height: 160px; }
+      .card { padding: 28px 22px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+
+    <!-- LEFT: logo -->
+    <section class="brand-side">
+      <div class="logo-circle">
+        <img src="image/logo.jpg" alt="inSight logo">
+      </div>
+    </section>
+
+    <!-- RIGHT: login card (no MFA) -->
+    <section class="form-side">
+      <div class="card">
+        <span class="mode-pill">MFA OFF · PASSWORD ONLY</span>
+        <h1>Log in</h1>
+        <p class="subtitle">Welcome back! Please enter your details.</p>
+
+        <form id="loginForm" novalidate>
+          <label for="email">Email address</label>
+          <input type="email" id="email" placeholder="Enter your email" autocomplete="username">
+
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+            <button type="button" id="togglePassword" class="eye-btn" aria-label="Show password">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+
+          <a href="forgot-nomfa.html" class="forgot" id="forgotLink">Forgot password?</a>
+
+          <p id="loginError" class="error" role="alert"></p>
+
+          <button type="submit" class="btn-primary" id="loginBtn">Log in</button>
+        </form>
+
+<p class="signup">Don't have an account? <a href="signup-nomfa.html" id="signupLink">Sign up</a></p>
+        <a href="index.html" class="back-link">Back to start</a>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="api.js?v=5"></script>
+  <script>
+    const form = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const errorBox = document.getElementById("loginError");
+    const toggleBtn = document.getElementById("togglePassword");
+    const loginBtn = document.getElementById("loginBtn");
+
+    function showError(text) {
+      errorBox.classList.remove("success");
+      errorBox.textContent = text;
+    }
+
+    function showSuccess(text) {
+      errorBox.classList.add("success");
+      errorBox.textContent = text;
+    }
+
+    // Message after finishing the sign up page
+    try {
+      const justSignedUp = sessionStorage.getItem("noMfaSignupDone");
+      if (justSignedUp) {
+        sessionStorage.removeItem("noMfaSignupDone");
+        emailInput.value = justSignedUp;
+        showSuccess("Account created! Log in with your password.");
+        passwordInput.focus();
+      }
+
+      const justReset = sessionStorage.getItem("noMfaResetDone");
+      if (justReset) {
+        sessionStorage.removeItem("noMfaResetDone");
+        emailInput.value = justReset;
+        showSuccess("Password updated! Log in with your new password.");
+        passwordInput.focus();
+      }
+    } catch (err) {}
+
+    // Show / hide password
+    toggleBtn.addEventListener("click", () => {
+      passwordInput.type = passwordInput.type === "password" ? "text" : "password";
+    });
+
+// Without MFA: the password is the only check, then straight to the dashboard
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        showError("Please enter your email and password.");
+        return;
+      }
+
+      if (!email.includes("@") || !email.includes(".")) {
+        showError("Please enter a valid email address.");
+        return;
+      }
+
+      loginBtn.disabled = true;
+      const res = await Api.post("nomfa_login", { email, password });
+      if (!res.ok) {
+        loginBtn.disabled = false;
+        showError(res.error);
+        if (res.locked) {
+          Api.lockBanner(res.locked, loginBtn, () => { loginBtn.disabled = false; });
+          showError("");
+          loginBtn.disabled = true;
+          return;
+        }
+        loginBtn.disabled = false;
+        return;
+      }
+
+      showSuccess("Logged in. Opening your dashboard...");
+      window.location.href = res.next;
+    });
+  </script>
+</body>
+</html>

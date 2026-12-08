@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>inSight | SMS verification</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+      color: #1f2937;
+      background: linear-gradient(90deg, #8b3150 0%, #6b1f3d 50%, #2e1020 100%);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 40px;
+      gap: 24px;
+    }
+
+    .form-side { display: flex; justify-content: center; }
+    .brand-side { display: flex; justify-content: center; }
+
+    /* ---------- CARD ---------- */
+    .card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      padding: 40px 36px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      background:
+        radial-gradient(circle at 0% 0%, #fde3f0 0%, rgba(253, 227, 240, 0) 32%),
+        radial-gradient(circle at 90% 90%, #fde3f0 0%, rgba(253, 227, 240, 0) 36%),
+        #ffffff;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #7a1d41;
+    }
+
+    h1 {
+      text-align: left;
+      font-size: 24px;
+      font-weight: 700;
+      color: #2b1420;
+      margin-top: 14px;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 12px 0 26px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    /* ---------- 6 CODE BOXES ---------- */
+    .code-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .code-box {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      text-align: center;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 600;
+      color: #2b1420;
+      background: #ffffff;
+      border: 1px solid #e3e5ea;
+      border-radius: 10px;
+    }
+    .code-box:focus {
+      outline: none;
+      border-color: #7a1d41;
+      box-shadow: 0 0 0 1px #7a1d41;
+    }
+    .code-row.has-error .code-box {
+      border-color: #b91c1c;
+      box-shadow: none;
+    }
+
+    /* ---------- HINT / MESSAGE LINE ---------- */
+    .hint {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 26px;
+      min-height: 14px;
+    }
+    .hint.error-text { color: #b91c1c; }
+    .hint.ok { color: #15803d; }
+
+    /* ---------- VERIFY BUTTON ---------- */
+    .btn-verify {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #7a1d41;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 22px;
+    }
+    .btn-verify:hover { background: #631634; }
+
+    /* ---------- RESEND ---------- */
+    .resend {
+      text-align: center;
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .link-btn {
+      margin-top: 8px;
+      padding: 0 0 2px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #7a1d41;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7a1d41;
+      cursor: pointer;
+    }
+    .link-btn:disabled {
+      opacity: 0.5;
+      border-bottom-color: transparent;
+      cursor: not-allowed;
+    }
+
+    .alt-link {
+      display: block;
+      text-align: center;
+      margin-top: 34px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7a1d41;
+      text-decoration: none;
+    }
+    .alt-link:hover { text-decoration: underline; }
+
+    /* ---------- RIGHT SIDE: WHITE LOGO CIRCLE ---------- */
+     .logo-circle {
+      width: 270px;
+      height: 270px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffd6ec 100%);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ---------- MOBILE ---------- */
+    @media (max-width: 800px) {
+      .page { grid-template-columns: 1fr; padding: 20px; }
+      .brand-side { order: -1; }
+      .logo-circle { width: 160px; height: 160px; }
+      .card { padding: 28px 20px; }
+      .code-row { gap: 6px; }
+      .code-box { font-size: 18px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+
+    <!-- LEFT: verification card -->
+    <section class="form-side">
+      <div class="card">
+        <p class="eyebrow">ACCOUNT VERIFICATION</p>
+        <h1>Enter verification code</h1>
+        <p class="subtitle">We texted a 6-digit code to<br><span id="sentTo">your mobile number</span>.</p>
+
+        <form id="smsForm" novalidate>
+          <label for="digit1">Verification code</label>
+
+          <div class="code-row" id="codeRow">
+            <input type="text" id="digit1" class="code-box" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1">
+            <input type="text" id="digit2" class="code-box" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+            <input type="text" id="digit3" class="code-box" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+            <input type="text" id="digit4" class="code-box" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+            <input type="text" id="digit5" class="code-box" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+            <input type="text" id="digit6" class="code-box" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+          </div>
+
+          <p class="hint" id="smsHint" role="status">The code expires in 10 minutes. Texts can take up to a minute to arrive.</p>
+
+          <button type="submit" class="btn-verify" id="verifyBtn">Verify code</button>
+        </form>
+
+        <p style="text-align:center;margin-top:14px">
+          <button type="button" class="link-btn" id="resendBtn" disabled>Resend code</button>
+        </p>
+
+
+        <a href="forgot.html" class="alt-link" id="differentMethod">Use a different recovery method</a>
+      </div>
+    </section>
+
+    <!-- RIGHT: logo in white circle -->
+    <section class="brand-side">
+      <div class="logo-circle">
+        <img src="image/logo.jpg" alt="inSight logo">
+      </div>
+    </section>
+
+  </main>
+
+  <script src="api.js?v=5"></script>
+  <script>
+    (function () {
+      "use strict";
+      var $ = function (id) { return document.getElementById(id); };
+      var hint = $("smsHint"), codeRow = $("codeRow"), btn = $("verifyBtn"), resend = $("resendBtn");
+      var boxes = Array.prototype.slice.call(document.querySelectorAll(".code-box"));
+      var back = "forgot.html", DEFAULT = hint.textContent, lockTimer = null, resendTimer = null, done = false;
+
+      function setHint(t, type) { hint.textContent = t; hint.className = "hint" + (type ? " " + type : ""); }
+      function setDisabled(off) { boxes.forEach(function (b) { b.disabled = off; }); btn.disabled = off; }
+      function clearBoxes() { boxes.forEach(function (b) { b.value = ""; }); }
+
+      boxes.forEach(function (box, i) {
+        box.addEventListener("input", function () {
+          box.value = box.value.replace(/\D/g, "");
+          codeRow.classList.remove("has-error");
+          if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+        });
+        box.addEventListener("keydown", function (e) {
+          if (e.key === "Backspace" && !box.value && i > 0) boxes[i - 1].focus();
+          else if (e.key === "ArrowLeft" && i > 0) boxes[i - 1].focus();
+          else if (e.key === "ArrowRight" && i < boxes.length - 1) boxes[i + 1].focus();
+        });
+        box.addEventListener("focus", function () { box.select(); });
+        box.addEventListener("paste", function (e) {
+          e.preventDefault();
+          var d = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, boxes.length);
+          d.split("").forEach(function (c, idx) { boxes[idx].value = c; });
+          boxes[Math.min(d.length, boxes.length - 1)].focus();
+        });
+      });
+
+      function startResendWait(seconds) {
+        clearInterval(resendTimer);
+        resend.disabled = true;
+        (function tick() {
+          if (seconds <= 0) { resend.disabled = false; resend.textContent = "Resend code"; return; }
+          resend.textContent = "Resend code in " + seconds + "s";
+          seconds--;
+          resendTimer = setTimeout(tick, 1000);
+        })();
+      }
+
+      function startLock(seconds) {
+        setHint("Too many incorrect codes. Try again in " + seconds + "s.", "error-text");
+        Api.lockBanner(seconds, codeRow, function () { setDisabled(false); setHint(DEFAULT); boxes[0].focus(); });
+        setDisabled(true);
+        setHint("Too many incorrect codes.", "error-text");
+      }
+
+      setDisabled(true);
+      Api.get("reset_sms_state").then(function (st) {
+        if (!st.ok) { window.location.replace(back); return; }
+        if (st.flow === "login") {
+          back = "verify-method.html";
+          $("differentMethod").href = back;
+          $("differentMethod").textContent = "Use a different verification method";
+        }
+        $("sentTo").textContent = st.shown;
+        setDisabled(false);
+        startResendWait(st.wait || 30);
+        boxes[0].focus();
+      });
+
+      resend.addEventListener("click", async function () {
+        resend.disabled = true;
+        var res = await Api.post("reset_sms_resend");
+        if (res.expired) { window.location.replace(back); return; }
+        if (!res.ok) { setHint(res.error, "error-text"); startResendWait(res.wait || 5); return; }
+        clearBoxes(); codeRow.classList.remove("has-error");
+        setHint("A new code was sent by text message.", "ok");
+        startResendWait(30);
+        boxes[0].focus();
+      });
+
+      $("smsForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (done) return;
+        var code = boxes.map(function (b) { return b.value; }).join("");
+        if (code.length < 6) { codeRow.classList.add("has-error"); setHint("Please enter all 6 digits.", "error-text"); return; }
+        btn.disabled = true;
+        var res = await Api.post("reset_sms_verify", { code: code });
+        btn.disabled = false;
+        if (res.ok) {
+          done = true; setDisabled(true); codeRow.classList.remove("has-error");
+          setHint(res.next === "dashboard.html" ? "Code verified! Redirecting to your dashboard..." : "Code verified! Taking you to set a new password...", "ok");
+          setTimeout(function () { window.location.href = res.next; }, 800);
+          return;
+        }
+        if (res.status === 401) { window.location.replace(back); return; }
+        codeRow.classList.add("has-error"); clearBoxes();
+        if (res.status === 429 && !res.wait) { startLock(res.locked || 60); return; }
+        setHint(res.error || "Something went wrong. Please try again.", "error-text");
+        boxes[0].focus();
+      });
+    })();
+  </script>
+</body>
+</html>
