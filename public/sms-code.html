@@ -192,6 +192,7 @@
       .code-box { font-size: 18px; }
     }
   </style>
+  <link rel="stylesheet" href="theme.css">
 </head>
 
 <body>
@@ -202,7 +203,7 @@
       <div class="card">
         <p class="eyebrow">ACCOUNT VERIFICATION</p>
         <h1>Enter verification code</h1>
-        <p class="subtitle">We texted a 6-digit code to<br><span id="sentTo">your mobile number</span>.</p>
+        <p class="subtitle">Enter the 6-digit code shown in your<br>authenticator app.</p>
 
         <form id="smsForm" novalidate>
           <label for="digit1">Verification code</label>
@@ -216,14 +217,10 @@
             <input type="text" id="digit6" class="code-box" inputmode="numeric" maxlength="1" aria-label="Digit 6">
           </div>
 
-          <p class="hint" id="smsHint" role="status">The code expires in 10 minutes. Texts can take up to a minute to arrive.</p>
+          <p class="hint" id="smsHint" role="status">The code changes every 30 seconds.</p>
 
-          <button type="submit" class="btn-verify" id="verifyBtn">Verify code</button>
+          <button type="submit" class="btn-verify" id="verifyBtn">Verify account</button>
         </form>
-
-        <p style="text-align:center;margin-top:14px">
-          <button type="button" class="link-btn" id="resendBtn" disabled>Resend code</button>
-        </p>
 
 
         <a href="forgot.html" class="alt-link" id="differentMethod">Use a different recovery method</a>
@@ -233,109 +230,19 @@
     <!-- RIGHT: logo in white circle -->
     <section class="brand-side">
       <div class="logo-circle">
-        <img src="image/logo.jpg" alt="inSight logo">
+        <img src="image/logo2.png" alt="inSight logo">
+        <span class="tape t1"></span><span class="tape t2"></span>
       </div>
+      <div class="hl">One more <em>step.</em></div>
+      <p class="hsub">Verify it's really you to continue.</p>
     </section>
 
   </main>
 
   <script src="api.js?v=5"></script>
+  <script src="totp-page.js?v=4"></script>
   <script>
-    (function () {
-      "use strict";
-      var $ = function (id) { return document.getElementById(id); };
-      var hint = $("smsHint"), codeRow = $("codeRow"), btn = $("verifyBtn"), resend = $("resendBtn");
-      var boxes = Array.prototype.slice.call(document.querySelectorAll(".code-box"));
-      var back = "forgot.html", DEFAULT = hint.textContent, lockTimer = null, resendTimer = null, done = false;
-
-      function setHint(t, type) { hint.textContent = t; hint.className = "hint" + (type ? " " + type : ""); }
-      function setDisabled(off) { boxes.forEach(function (b) { b.disabled = off; }); btn.disabled = off; }
-      function clearBoxes() { boxes.forEach(function (b) { b.value = ""; }); }
-
-      boxes.forEach(function (box, i) {
-        box.addEventListener("input", function () {
-          box.value = box.value.replace(/\D/g, "");
-          codeRow.classList.remove("has-error");
-          if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
-        });
-        box.addEventListener("keydown", function (e) {
-          if (e.key === "Backspace" && !box.value && i > 0) boxes[i - 1].focus();
-          else if (e.key === "ArrowLeft" && i > 0) boxes[i - 1].focus();
-          else if (e.key === "ArrowRight" && i < boxes.length - 1) boxes[i + 1].focus();
-        });
-        box.addEventListener("focus", function () { box.select(); });
-        box.addEventListener("paste", function (e) {
-          e.preventDefault();
-          var d = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, boxes.length);
-          d.split("").forEach(function (c, idx) { boxes[idx].value = c; });
-          boxes[Math.min(d.length, boxes.length - 1)].focus();
-        });
-      });
-
-      function startResendWait(seconds) {
-        clearInterval(resendTimer);
-        resend.disabled = true;
-        (function tick() {
-          if (seconds <= 0) { resend.disabled = false; resend.textContent = "Resend code"; return; }
-          resend.textContent = "Resend code in " + seconds + "s";
-          seconds--;
-          resendTimer = setTimeout(tick, 1000);
-        })();
-      }
-
-      function startLock(seconds) {
-        setHint("Too many incorrect codes. Try again in " + seconds + "s.", "error-text");
-        Api.lockBanner(seconds, codeRow, function () { setDisabled(false); setHint(DEFAULT); boxes[0].focus(); });
-        setDisabled(true);
-        setHint("Too many incorrect codes.", "error-text");
-      }
-
-      setDisabled(true);
-      Api.get("reset_sms_state").then(function (st) {
-        if (!st.ok) { window.location.replace(back); return; }
-        if (st.flow === "login") {
-          back = "verify-method.html";
-          $("differentMethod").href = back;
-          $("differentMethod").textContent = "Use a different verification method";
-        }
-        $("sentTo").textContent = st.shown;
-        setDisabled(false);
-        startResendWait(st.wait || 30);
-        boxes[0].focus();
-      });
-
-      resend.addEventListener("click", async function () {
-        resend.disabled = true;
-        var res = await Api.post("reset_sms_resend");
-        if (res.expired) { window.location.replace(back); return; }
-        if (!res.ok) { setHint(res.error, "error-text"); startResendWait(res.wait || 5); return; }
-        clearBoxes(); codeRow.classList.remove("has-error");
-        setHint("A new code was sent by text message.", "ok");
-        startResendWait(30);
-        boxes[0].focus();
-      });
-
-      $("smsForm").addEventListener("submit", async function (e) {
-        e.preventDefault();
-        if (done) return;
-        var code = boxes.map(function (b) { return b.value; }).join("");
-        if (code.length < 6) { codeRow.classList.add("has-error"); setHint("Please enter all 6 digits.", "error-text"); return; }
-        btn.disabled = true;
-        var res = await Api.post("reset_sms_verify", { code: code });
-        btn.disabled = false;
-        if (res.ok) {
-          done = true; setDisabled(true); codeRow.classList.remove("has-error");
-          setHint(res.next === "dashboard.html" ? "Code verified! Redirecting to your dashboard..." : "Code verified! Taking you to set a new password...", "ok");
-          setTimeout(function () { window.location.href = res.next; }, 800);
-          return;
-        }
-        if (res.status === 401) { window.location.replace(back); return; }
-        codeRow.classList.add("has-error"); clearBoxes();
-        if (res.status === 429 && !res.wait) { startLock(res.locked || 60); return; }
-        setHint(res.error || "Something went wrong. Please try again.", "error-text");
-        boxes[0].focus();
-      });
-    })();
+    initTotpPage({ form: "smsForm", hint: "smsHint", requireFlow: "reset", expiredTo: "forgot.html" });
   </script>
 </body>
 </html>
