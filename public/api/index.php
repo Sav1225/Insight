@@ -393,7 +393,9 @@ try {
             }
             if ($usedMatch && !$match) fail('This recovery code was already used. Choose an unused code.', 400, ['reused' => true]);
             if (!$match) {
-                $left = lock_fail($scope, 3, 900);
+                // 3 wrong tries lock for 60 s, then 120 s, 240 s ... (max 1 h). The 3-digit codes are short, so the lock level is remembered
+                // for an hour of quiet (not just 60 s): waiting a minute after each lock does not start the count again.
+                $left = lock_fail($scope, 3, 60, true, 3600);
                 if ($left === 0) fail_locked('attempts');
                 fail("Invalid recovery code. $left attempt(s) left.", 400, ['attemptsLeft' => $left]);
             }
