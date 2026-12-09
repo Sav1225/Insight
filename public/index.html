@@ -168,8 +168,8 @@
         <p class="subtitle">Welcome back! Please enter your details.</p>
 
         <form id="loginForm" novalidate>
-          <label for="email">Email address</label>
-          <input type="email" id="email" placeholder="Enter your email" autocomplete="username">
+          <label for="email">Email, phone number or username</label>
+          <input type="text" id="email" placeholder="Email, phone number or username" autocomplete="username" autocapitalize="none" spellcheck="false">
 
           <label for="password">Password</label>
           <div class="password-wrap">
@@ -213,23 +213,19 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      const email = emailInput.value.trim().toLowerCase();
+      const email = emailInput.value.trim();
       const password = passwordInput.value;
 
       errorBox.classList.remove("success");
 
       if (!email || !password) {
-        errorBox.textContent = "Please enter your email and password.";
+        errorBox.textContent = "Please enter your email, phone number or username, and your password.";
         return;
       }
 
-      if (!email.includes("@") || !email.includes(".")) {
-        errorBox.textContent = "Please enter a valid email address.";
-        return;
-      }
 
       const loginBtn = document.getElementById("loginBtn");
-      const res = await Api.post("login", { email, password });
+      const res = await Api.post("login", { identifier: email, password });
       if (!res.ok) {
         errorBox.textContent = res.error;
         if (res.locked) {

@@ -173,7 +173,7 @@
         <span class="tape t1"></span><span class="tape t2"></span>
       </div>
       <div class="hl">Welcome <em>back.</em></div>
-      <p class="hsub">Sign in with just your email and password.</p>
+      <p class="hsub">Sign in with your email, phone number or username, and your password.</p>
     </section>
 
     <!-- RIGHT: login card (no MFA) -->
@@ -184,8 +184,8 @@
         <p class="subtitle">Welcome back! Please enter your details.</p>
 
         <form id="loginForm" novalidate>
-          <label for="email">Email address</label>
-          <input type="email" id="email" placeholder="Enter your email" autocomplete="username">
+          <label for="email">Email, phone number or username</label>
+          <input type="text" id="email" placeholder="Email, phone number or username" autocomplete="username" autocapitalize="none" spellcheck="false">
 
           <label for="password">Password</label>
           <div class="password-wrap">
@@ -259,21 +259,17 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      const email = emailInput.value.trim().toLowerCase();
+      const email = emailInput.value.trim();
       const password = passwordInput.value;
 
       if (!email || !password) {
-        showError("Please enter your email and password.");
+        showError("Please enter your email, phone number or username, and your password.");
         return;
       }
 
-      if (!email.includes("@") || !email.includes(".")) {
-        showError("Please enter a valid email address.");
-        return;
-      }
 
       loginBtn.disabled = true;
-      const res = await Api.post("nomfa_login", { email, password });
+      const res = await Api.post("nomfa_login", { identifier: email, password });
       if (!res.ok) {
         loginBtn.disabled = false;
         showError(res.error);
