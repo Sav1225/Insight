@@ -101,19 +101,19 @@ try {
 
         /* ============================================================ login (password, then authenticator) */
         case 'login': {
-            $email = norm_email(str('email', 190));
+            $ident = str('identifier', 190) ?: str('email', 190);   // email, phone number or username ("email" = older pages)
             $pw = str('password', 200);
-            if ($email === '' || $pw === '') fail('Please enter your email and password.');
-            if (!valid_email($email)) fail('Please enter a valid email address.');
+            if (trim($ident) === '' || $pw === '') fail('Please enter your email, phone number or username, and your password.');
 
-            $scope = 'pw:' . $email;
+            $u = login_lookup('users', $ident);
+            // Lock per ACCOUNT (not per thing typed), so trying the email, phone and username in turn does not add attempts.
+            $scope = 'pw:' . ($u ? norm_email((string)$u['email']) : norm_email($ident));
             guard_lock($scope);
-            $u = user_by_email($email);
-            if (!$u) fail('No account found for this email. Please sign up first.', 404);
+            if (!$u) fail('No account found. Please check what you typed or sign up first.', 404);
             if (!pw_verify($pw, $u['password_hash'])) {
                 $left = lock_fail($scope, 5, 60);
                 if ($left === 0) fail_locked();
-                fail('Incorrect email or password.', 401, ['attemptsLeft' => $left]);
+                fail('Incorrect login details or password.', 401, ['attemptsLeft' => $left]);
             }
             if (pw_is_legacy($u['password_hash'])) db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([pw_hash($pw), $u['id']]);
             lock_clear($scope);
@@ -491,18 +491,17 @@ try {
         }
 
         case 'nomfa_login': {
-            $email = norm_email(str('email', 190));
+            $ident = str('identifier', 190) ?: str('email', 190);
             $pw = str('password', 200);
-            if ($email === '' || $pw === '') fail('Please enter your email and password.');
-            if (!valid_email($email)) fail('Please enter a valid email address.');
-            $scope = 'nomfa:' . $email;
+            if (trim($ident) === '' || $pw === '') fail('Please enter your email, phone number or username, and your password.');
+            $u = login_lookup('users_nomfa', $ident);
+            $scope = 'nomfa:' . ($u ? norm_email((string)$u['email']) : norm_email($ident));
             guard_lock($scope);
-            $u = nomfa_by('email', $email);
-            if (!$u) fail('No account found for this email. Please sign up first.', 404);
+            if (!$u) fail('No account found. Please check what you typed or sign up first.', 404);
             if (!pw_verify($pw, $u['password_hash'])) {
                 $left = lock_fail($scope, 5, 60);
                 if ($left === 0) fail_locked();
-                fail('Incorrect email or password.', 401, ['attemptsLeft' => $left]);
+                fail('Incorrect login details or password.', 401, ['attemptsLeft' => $left]);
             }
             if (pw_is_legacy($u['password_hash'])) db()->prepare('UPDATE users_nomfa SET password_hash = ? WHERE id = ?')->execute([pw_hash($pw), $u['id']]);
             lock_clear($scope);

@@ -507,6 +507,29 @@ function user_by_email(string $email): ?array
     return $row ? pii_open($row) : null;
 }
 
+/**
+ * Finds an account for the login box: the person may type an email, a PH phone number or a username.
+ * $table is 'users' or 'users_nomfa'. Returns the row (readable fields) or null.
+ */
+function login_lookup(string $table, string $raw): ?array
+{
+    $raw = trim($raw);
+    if ($raw === '') return null;
+    $tries = [];
+    if (str_contains($raw, '@')) {
+        $tries[] = ['email', email_hash(norm_email($raw))];
+    } else {
+        if ($ph = norm_phone($raw)) $tries[] = ['phone_hash', phone_hash($ph)];
+        $tries[] = ['username', norm_username($raw)];          // also tried when it looks like a number: usernames may be digits
+    }
+    foreach ($tries as [$col, $val]) {
+        $st = db()->prepare("SELECT * FROM $table WHERE $col = ?");
+        $st->execute([$val]);
+        if ($row = $st->fetch()) return pii_open($row);
+    }
+    return null;
+}
+
 function user_by_id(int $id): ?array
 {
     $st = db()->prepare('SELECT * FROM users WHERE id = ?');
