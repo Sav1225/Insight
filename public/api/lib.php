@@ -182,11 +182,97 @@ function pii_dec(string $stored): string
 function email_hash(string $email): string { return hash_hmac('sha256', norm_email($email), derived_key('email-index')); }
 function phone_hash(string $phone): string { return hash_hmac('sha256', $phone, derived_key('phone-index')); }
 
+/* ------------------------------------------------------------------ names, usernames, "already exists" checks */
+
+/** Collapses spaces: "  juan   dela cruz " -> "juan dela cruz" (case is kept). */
+function clean_name_part(string $s): string { return trim((string)preg_replace('/\s+/u', ' ', $s)); }
+
+/** "First Middle Last" (middle is optional). This is what is shown in the app and stored (encrypted) in full_name. */
+function compose_full_name(string $first, string $middle, string $last): string
+{
+    return trim($first . ($middle !== '' ? ' ' . $middle : '') . ' ' . $last);
+}
+
+/** Same person, same hash: lower case, one space between words, curly apostrophe -> straight. */
+function name_hash(string $first, string $middle, string $last): string
+{
+    $n = mb_strtolower(str_replace('’', "'", clean_name_part(compose_full_name($first, $middle, $last))));
+    return hash_hmac('sha256', $n, derived_key('name-index'));
+}
+
+/** Error text for one part of a name, or null when it is fine. Letters only: NO digits. */
+function name_part_problem(string $v, string $label, bool $required): ?string
+{
+    if ($v === '') return $required ? 'Please enter your ' . mb_strtolower($label) . '.' : null;
+    if (preg_match('/\d/u', $v)) return "$label can’t contain numbers.";
+    if (!preg_match('/^\p{L}[\p{L}\s.\'’-]*$/u', $v)) return "$label can only contain letters (spaces, . ' and - are allowed).";
+    if ($required && mb_strlen($v) < 2) return "$label needs at least 2 letters.";
+    if (mb_strlen($v) > 60) return "$label is too long (60 characters max).";
+    return null;
+}
+
+/** Reads and validates lastName / firstName / middleName (optional) from the JSON body. Returns [first, middle, last]. */
+function read_name_parts(): array
+{
+    $last   = clean_name_part(str('lastName', 120));
+    $first  = clean_name_part(str('firstName', 120));
+    $middle = clean_name_part(str('middleName', 120));
+    if ($p = name_part_problem($last,   'Last name',   true))  fail($p, 400, ['field' => 'lastName']);
+    if ($p = name_part_problem($first,  'First name',  true))  fail($p, 400, ['field' => 'firstName']);
+    if ($p = name_part_problem($middle, 'Middle name', false)) fail($p, 400, ['field' => 'middleName']);
+    return [$first, $middle, $last];
+}
+
+function norm_username(string $u): string { return strtolower(trim($u)); }
+
+function username_problem(string $u): ?string
+{
+    if ($u === '') return 'Please choose a username.';
+    return preg_match('/^[a-z0-9._]{3,30}$/', $u) ? null : 'Username: 3 to 30 characters, using letters, numbers, dots and underscores.';
+}
+
+/**
+ * Stops the request (409) when the username, phone number or full name already belongs to an account.
+ * Looks in BOTH account tables. When editing a profile, pass the editor's own table + id so their own row is ignored.
+ */
+function ensure_identity_free(string $nameHash, string $phone, string $username, ?string $selfTable = null, int $selfId = 0): void
+{
+    $checks = [
+        ['name_hash',  'fullName', $nameHash,         'An account with this full name already exists.'],
+        ['phone_hash', 'phone',    phone_hash($phone), 'An account with this phone number already exists.'],
+        ['username',   'username', $username,         'That username is already taken.'],
+    ];
+    foreach ($checks as [$col, $field, $val, $msg]) {
+        if ($val === '') continue;
+        foreach (['users', 'users_nomfa'] as $tbl) {
+            $sql = "SELECT 1 FROM $tbl WHERE $col = ?";
+            $args = [$val];
+            if ($tbl === $selfTable) { $sql .= ' AND id <> ?'; $args[] = $selfId; }
+            $st = db()->prepare($sql);
+            $st->execute($args);
+            if ($st->fetch()) fail($msg, 409, ['field' => $field]);
+        }
+    }
+}
+
+/** For the race where two people sign up at the same moment: the unique index in the database catches it. [message, field] */
+function duplicate_info(PDOException $e): array
+{
+    $m = $e->getMessage();
+    if (str_contains($m, 'username'))   return ['That username is already taken.', 'username'];
+    if (str_contains($m, 'phone_hash')) return ['An account with this phone number already exists.', 'phone'];
+    if (str_contains($m, 'name_hash'))  return ['An account with this full name already exists.', 'fullName'];
+    return ['An account with this email already exists.', 'email'];
+}
+
 /** Turns a users / users_nomfa row from MySQL into one with readable full_name, email and phone. */
 function pii_open(array $row): array
 {
     if (isset($row['email_enc']) && $row['email_enc'] !== null && $row['email_enc'] !== '') $row['email'] = pii_dec((string)$row['email_enc']);
     if (isset($row['full_name'])) $row['full_name'] = pii_dec((string)$row['full_name']);
+    foreach (['first_name', 'middle_name', 'last_name'] as $c) {
+        if (isset($row[$c]) && $row[$c] !== '') $row[$c] = pii_dec((string)$row[$c]);
+    }
     if (isset($row['phone']))     $row['phone']     = pii_dec((string)$row['phone']);
     return $row;
 }

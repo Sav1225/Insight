@@ -88,7 +88,9 @@
 
     h += '<section class="st-card"><h3>Account</h3>' +
       row("profile", "Name and username", esc(d.name) + " · " + (d.username ? "@" + esc(d.username) : "no username yet"),
-        field("fullName", "Full name", "text", 'maxlength="120" value="' + esc(d.name) + '"') +
+        field("lastName", "Last name", "text", 'maxlength="60" autocomplete="family-name" value="' + esc(d.lastName) + '"') +
+        field("firstName", "First name", "text", 'maxlength="60" autocomplete="given-name" value="' + esc(d.firstName) + '"') +
+        field("middleName", "Middle name (optional)", "text", 'maxlength="60" autocomplete="additional-name" value="' + esc(d.middleName) + '"') +
         field("username", "Username", "text", 'maxlength="30" autocapitalize="none" placeholder="letters, numbers, . and _" value="' + esc(d.username) + '"'),
         d.username ? "Change" : "Set") +
       row("email", "Email address", esc(d.email),
@@ -171,7 +173,7 @@
     if (!r.ok) {
       if (r.status === 401 && r.expired) { window.location.replace("index.html"); return; }
       err.textContent = r.error;
-      var el = r.field && form.elements[r.field];
+      var el = r.field && form.elements[r.field === "fullName" ? "lastName" : r.field];
       if (el) el.focus();
       return;
     }

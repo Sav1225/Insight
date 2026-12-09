@@ -404,6 +404,7 @@
       .auth-body { flex-direction: column; align-items: stretch; }
       .auth-qr { align-self: center; }
     }
+    .opt { font-weight: 400; color: #8b909c; }
   </style>
   <link rel="stylesheet" href="theme.css">
 </head>
@@ -422,9 +423,28 @@
         </div>
 
         <div class="field">
-          <label for="fullName">Full Name</label>
-          <input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name">
+          <label for="lastName">Last Name</label>
+          <input type="text" id="lastName" maxlength="60" placeholder="Dela Cruz" autocomplete="family-name">
+          <p class="field-error" id="lastNameError"></p>
+        </div>
+
+        <div class="field">
+          <label for="firstName">First Name</label>
+          <input type="text" id="firstName" maxlength="60" placeholder="Juan" autocomplete="given-name">
+          <p class="field-error" id="firstNameError"></p>
+        </div>
+
+        <div class="field">
+          <label for="middleName">Middle Name <span class="opt">(optional)</span></label>
+          <input type="text" id="middleName" maxlength="60" placeholder="Santos" autocomplete="additional-name">
+          <p class="field-error" id="middleNameError"></p>
           <p class="field-error" id="fullNameError"></p>
+        </div>
+
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" maxlength="30" placeholder="juan.delacruz" autocomplete="username" autocapitalize="none" spellcheck="false">
+          <p class="field-error" id="usernameError"></p>
         </div>
 
         <div class="field">
@@ -590,6 +610,36 @@
   <script>
     const $ = (id) => document.getElementById(id);
 
+    // ---------- NAMES: letters only, never numbers ----------
+    const NAME_BAD = /[^\p{L}\s.'’-]/gu;
+    function nameProblem(id, label, required) {
+      const v = $(id).value.trim().replace(/\s+/g, " ");
+      if (!v) return required ? "Please enter your " + label.toLowerCase() + "." : "";
+      if (/\d/.test(v)) return label + " can’t contain numbers.";
+      if (!/^\p{L}[\p{L}\s.'’-]*$/u.test(v)) return label + " can only contain letters.";
+      if (required && v.length < 2) return label + " needs at least 2 letters.";
+      return "";
+    }
+    // Digits and symbols are removed as they are typed or pasted
+    ["lastName", "firstName", "middleName"].forEach((id) => {
+      $(id).addEventListener("input", (e) => {
+        const clean = e.target.value.replace(NAME_BAD, "");
+        const hadBad = clean !== e.target.value;
+        if (hadBad) {
+          e.target.value = clean;
+          $(id + "Error").textContent = "Numbers and symbols aren’t allowed in names.";
+          e.target.classList.add("invalid");
+        }
+        $("fullNameError").textContent = "";
+        ["lastName", "firstName", "middleName"].forEach((x) => { if (!$(x + "Error").textContent) $(x).classList.remove("invalid"); });
+      });
+    });
+    // Usernames: lower case, letters / numbers / . / _ only
+    $("username").addEventListener("input", (e) => {
+      e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30);
+    });
+
+
     // ---------- AUTHENTICATOR APP (TOTP) ----------
     // The server makes a new secret for this sign-up. The user adds it to their authenticator app
     // (QR or manual key) and must type a valid code before the account can be created.
@@ -704,9 +754,13 @@
     }
 
     const checks = {
-      fullName: () => {
-        const v = $("fullName").value.trim();
-        return v.length >= 3 && /^[\p{L}][\p{L}\s.'’-]*$/u.test(v) ? "" : "Please enter your full name (letters only).";
+      lastName: () => nameProblem("lastName", "Last name", true),
+      firstName: () => nameProblem("firstName", "First name", true),
+      middleName: () => nameProblem("middleName", "Middle name", false),
+      username: () => {
+        const v = $("username").value.trim();
+        if (!v) return "Please choose a username.";
+        return /^[a-z0-9._]{3,30}$/.test(v) ? "" : "Username: 3 to 30 characters, using letters, numbers, dots and underscores.";
       },
       email: () => {
         const v = $("email").value.trim();
@@ -735,7 +789,7 @@
     };
 
     const inputIds = {
-      fullName: "fullName", email: "email", phone: "phone", password: "password",
+      lastName: "lastName", firstName: "firstName", middleName: "middleName", username: "username", fullName: "lastName", email: "email", phone: "phone", password: "password",
       confirmPassword: "confirmPassword", question: "question", answer: "answer"
     };
 
@@ -800,7 +854,10 @@
       btn.textContent = "Creating account...";
 
       const res = await Api.post("signup", {
-        fullName: $("fullName").value.trim(),
+        lastName: $("lastName").value.trim(),
+        firstName: $("firstName").value.trim(),
+        middleName: $("middleName").value.trim(),
+        username: $("username").value.trim().toLowerCase(),
         email: $("email").value.trim().toLowerCase(),
         phone: phoneDigits(),
         password: $("password").value,
@@ -814,6 +871,7 @@
           el.textContent = res.error;
           const input = res.field === "phone" ? $("phoneWrap") : $(inputIds[res.field] || res.field);
           if (input) input.classList.add("invalid");
+          if (res.field === "fullName") ["firstName", "middleName"].forEach((x) => $(x).classList.add("invalid"));
           const focusEl = $(inputIds[res.field] || res.field);
           if (focusEl) focusEl.focus();
         } else {

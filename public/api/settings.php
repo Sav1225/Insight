@@ -109,7 +109,15 @@ function handle_settings(string $action): void
     switch ($action) {
 
         case 'settings_get': {
+            // Accounts made before first/last names existed only have full_name: split it (last word = last name).
+            $fn = (string)($u['first_name'] ?? ''); $mn = (string)($u['middle_name'] ?? ''); $ln = (string)($u['last_name'] ?? '');
+            if ($fn === '' && $ln === '') {
+                $w = preg_split('/\s+/u', trim((string)$u['full_name'])) ?: [];
+                $ln = count($w) > 1 ? (string)array_pop($w) : '';
+                $fn = implode(' ', $w);
+            }
             $o = ['ok' => true, 'mode' => $nomfa ? 'nomfa' : 'mfa', 'name' => $u['full_name'], 'username' => (string)($u['username'] ?? ''),
+                  'firstName' => $fn, 'middleName' => $mn, 'lastName' => $ln,
                   'email' => $u['email'], 'phone' => $u['phone'], 'created' => $u['created_at'],
                   'mailCode' => mail_enabled(), 'smsCode' => sms_enabled()];
             if (!$nomfa) {
@@ -144,17 +152,16 @@ function handle_settings(string $action): void
         }
 
         case 'settings_profile': {
-            $name = trim(str('fullName', 120));
-            $un = strtolower(trim(str('username', 30)));
-            if (mb_strlen($name) < 3 || !preg_match('/^[\p{L}][\p{L}\s.\'’-]*$/u', $name)) fail('Please enter your full name (letters only).', 400, ['field' => 'fullName']);
-            if (!preg_match('/^[a-z0-9._]{3,30}$/', $un)) fail('Username: 3 to 30 characters, using letters, numbers, dots and underscores.', 400, ['field' => 'username']);
-            $st = db()->prepare("SELECT id FROM $t WHERE username = ? AND id <> ?");
-            $st->execute([$un, $uid]);
-            if ($st->fetch()) fail('That username is already taken.', 409, ['field' => 'username']);
+            [$first, $middle, $last] = read_name_parts();
+            $un = norm_username(str('username', 30));
+            if ($p = username_problem($un)) fail($p, 400, ['field' => 'username']);
+            $nh = name_hash($first, $middle, $last);
+            ensure_identity_free($nh, (string)$u['phone'], $un, $t, $uid);   // ignores this account's own row
             try {
-                db()->prepare("UPDATE $t SET full_name = ?, username = ? WHERE id = ?")->execute([pii_enc($name), $un, $uid]);
+                db()->prepare("UPDATE $t SET full_name = ?, first_name = ?, middle_name = ?, last_name = ?, name_hash = ?, username = ? WHERE id = ?")
+                    ->execute([pii_enc(compose_full_name($first, $middle, $last)), pii_enc($first), $middle !== '' ? pii_enc($middle) : null, pii_enc($last), $nh, $un, $uid]);
             } catch (PDOException $e) {
-                if (is_duplicate($e)) fail('That username is already taken.', 409, ['field' => 'username']);
+                if (is_duplicate($e)) { [$msg, $field] = duplicate_info($e); fail($msg, 409, ['field' => $field]); }
                 throw $e;
             }
             out(['ok' => true]);
@@ -190,9 +197,15 @@ function handle_settings(string $action): void
             $new = norm_phone(str('phone', 20));
             if (!$new) fail('Enter a valid PH mobile number, for example 9171234567.', 400, ['field' => 'phone']);
             if ($new === (string)$u['phone']) fail('That is already your phone number.', 400, ['field' => 'phone']);
+            $self = $t === 'users' ? 'users' : 'users_nomfa';
+            foreach (['users', 'users_nomfa'] as $tbl) {
+                $q = db()->prepare("SELECT 1 FROM $tbl WHERE phone_hash = ?" . ($tbl === $self ? ' AND id <> ?' : ''));
+                $q->execute($tbl === $self ? [phone_hash($new), $uid] : [phone_hash($new)]);
+                if ($q->fetch()) fail('An account with this phone number already exists.', 409, ['field' => 'phone']);
+            }
             settings_verify_change($u, $t, $nomfa, 'phone', $new, sms_enabled());
             if ($nomfa) db()->prepare('UPDATE users_nomfa SET phone = ?, phone_hash = ? WHERE id = ?')->execute([pii_enc($new), phone_hash($new), $uid]);
-            else        db()->prepare('UPDATE users SET phone = ? WHERE id = ?')->execute([pii_enc($new), $uid]);
+            else        db()->prepare('UPDATE users SET phone = ?, phone_hash = ? WHERE id = ?')->execute([pii_enc($new), phone_hash($new), $uid]);
             out(['ok' => true]);
         }
 

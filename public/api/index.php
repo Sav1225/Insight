@@ -60,33 +60,37 @@ try {
             $s = $_SESSION['signup'] ?? null;
             if (!$s || $s['verified_step'] === null) fail('Please add the account to your authenticator app and verify a code first.', 400, ['field' => 'authCode']);
 
-            $name = trim(str('fullName', 120));
+            [$first, $middle, $last] = read_name_parts();
+            $name = compose_full_name($first, $middle, $last);
+            $username = norm_username(str('username', 30));
             $email = norm_email(str('email', 190));
             $phone = norm_phone(str('phone', 20));
             $pw = str('password', 200);
             $question = str('question', 255);
             $answer = norm_answer(str('answer', 255));
 
-            if (mb_strlen($name) < 3 || !preg_match('/^[\p{L}][\p{L}\s.\'’-]*$/u', $name)) fail('Please enter your full name (letters only).', 400, ['field' => 'fullName']);
+            if ($p = username_problem($username)) fail($p, 400, ['field' => 'username']);
             if (!valid_email($email)) fail('Please enter a valid email address.', 400, ['field' => 'email']);
             if (!$phone) fail('Enter a valid PH mobile number, for example 9171234567.', 400, ['field' => 'phone']);
             if ($p = password_problem($pw)) fail($p, 400, ['field' => 'password']);
             if (!in_array($question, QUESTIONS, true)) fail('Please choose a recovery question.', 400, ['field' => 'question']);
             if (mb_strlen($answer) < 3) fail('Please enter your answer (at least 3 characters).', 400, ['field' => 'answer']);
             if (user_by_email($email)) fail('An account with this email already exists.', 409, ['field' => 'email']);
+            ensure_identity_free(name_hash($first, $middle, $last), $phone, $username);
 
             $pdo = db();
             $pdo->beginTransaction();
             try {
-                $ins = $pdo->prepare('INSERT INTO users (full_name, email, email_enc, phone, password_hash, question, answer_hash, totp_secret_enc, totp_last_step, created_at)
-                               VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id');
-                $ins->execute([pii_enc($name), email_hash($email), pii_enc($email), pii_enc($phone), pw_hash($pw), $question,
+                $ins = $pdo->prepare('INSERT INTO users (full_name, first_name, middle_name, last_name, name_hash, email, email_enc, phone, phone_hash, username, password_hash, question, answer_hash, totp_secret_enc, totp_last_step, created_at)
+                               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id');
+                $ins->execute([pii_enc($name), pii_enc($first), $middle !== '' ? pii_enc($middle) : null, pii_enc($last), name_hash($first, $middle, $last),
+                               email_hash($email), pii_enc($email), pii_enc($phone), phone_hash($phone), $username, pw_hash($pw), $question,
                                pw_hash($answer), enc_secret($s['secret']), $s['verified_step'], now()]);
                 $uid = (int)$ins->fetchColumn();
                 $pdo->commit();
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
-                if ($e instanceof PDOException && is_duplicate($e)) fail('An account with this email already exists.', 409, ['field' => 'email']);
+                if ($e instanceof PDOException && is_duplicate($e)) { [$msg, $field] = duplicate_info($e); fail($msg, 409, ['field' => $field]); }
                 throw $e;
             }
             unset($_SESSION['signup']);
@@ -461,22 +465,26 @@ try {
 
         /* ============================================================ "no MFA" demo accounts */
         case 'nomfa_signup': {
-            $name = trim(str('fullName', 120));
+            [$first, $middle, $last] = read_name_parts();
+            $name = compose_full_name($first, $middle, $last);
+            $username = norm_username(str('username', 30));
             $email = norm_email(str('email', 190));
             $phone = norm_phone(str('phone', 20));
             $pw = str('password', 200);
-            if (mb_strlen($name) < 3 || !preg_match('/^[\p{L}][\p{L}\s.\'’-]*$/u', $name)) fail('Please enter your full name (letters only).', 400, ['field' => 'fullName']);
+            if ($p = username_problem($username)) fail($p, 400, ['field' => 'username']);
             if (!valid_email($email)) fail('Please enter a valid email address.', 400, ['field' => 'email']);
             if (!$phone) fail('Enter a valid PH mobile number, for example 9171234567.', 400, ['field' => 'phone']);
             if ($p = password_problem($pw)) fail($p, 400, ['field' => 'password']);
             $st = db()->prepare('SELECT 1 FROM users_nomfa WHERE email = ?');
             $st->execute([email_hash($email)]);
             if ($st->fetch()) fail('An account with this email already exists.', 409, ['field' => 'email']);
+            ensure_identity_free(name_hash($first, $middle, $last), $phone, $username);
             try {
-                db()->prepare('INSERT INTO users_nomfa (full_name, email, email_enc, phone, phone_hash, password_hash, created_at) VALUES (?,?,?,?,?,?,?)')
-                    ->execute([pii_enc($name), email_hash($email), pii_enc($email), pii_enc($phone), phone_hash($phone), pw_hash($pw), now()]);
+                db()->prepare('INSERT INTO users_nomfa (full_name, first_name, middle_name, last_name, name_hash, email, email_enc, phone, phone_hash, username, password_hash, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+                    ->execute([pii_enc($name), pii_enc($first), $middle !== '' ? pii_enc($middle) : null, pii_enc($last), name_hash($first, $middle, $last),
+                               email_hash($email), pii_enc($email), pii_enc($phone), phone_hash($phone), $username, pw_hash($pw), now()]);
             } catch (PDOException $e) {
-                if (is_duplicate($e)) fail('An account with this email already exists.', 409, ['field' => 'email']);
+                if (is_duplicate($e)) { [$msg, $field] = duplicate_info($e); fail($msg, 409, ['field' => $field]); }
                 throw $e;
             }
             out(['ok' => true, 'email' => $email]);
