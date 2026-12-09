@@ -415,7 +415,7 @@ try {
             $answer = norm_answer(str('answer', 255));
             if ($answer === '') fail('Please enter your answer.');
             if (!pw_verify($answer, $u['answer_hash'])) {
-                $left = lock_fail($scope, 3, 900);
+                $left = lock_fail($scope, 3, 60);
                 if ($left === 0) fail_locked('attempts');
                 fail("Incorrect answer. $left attempt(s) left.", 400, ['attemptsLeft' => $left]);
             }
