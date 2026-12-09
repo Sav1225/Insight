@@ -12,9 +12,11 @@
   var codes = null;    // backup codes just generated (shown once, until the page is left)
 
   var ACTIONS = { profile: "settings_profile", password: "settings_password", email: "settings_email",
-                  phone: "settings_phone", question: "settings_question", codes: "settings_codes" };
+                  phone: "settings_phone", question: "settings_question", codes: "settings_codes",
+                  pkrename: "settings_passkey_rename", pkremove: "settings_passkey_delete" };
   var DONE = { profile: "Profile updated", password: "Password changed", email: "Email updated",
-               phone: "Phone number updated", question: "Security question updated", codes: "New backup codes generated" };
+               phone: "Phone number updated", question: "Security question updated", codes: "New backup codes generated",
+               pkrename: "Passkey renamed", pkremove: "Passkey removed" };
 
   var st = document.createElement("style");
   st.textContent =
@@ -33,7 +35,9 @@
     ".st-err{min-height:0;font-size:11.5px;color:#e11d48}.st-err:empty{display:none}.st-err.ok{color:#15803d}" +
     ".st-codes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}" +
     ".st-tile{width:54px;height:54px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:var(--maroon);border-radius:12px}" +
-    ".st-actions{display:flex;gap:8px;flex-wrap:wrap}";
+    ".st-actions{display:flex;gap:8px;flex-wrap:wrap}" +
+    ".st-btn.danger{color:#e11d48;border-color:#e11d48}.st-btn.danger.pri{color:#fff;background:#e11d48;border-color:#e11d48}" +
+    ".st-pk{display:flex;gap:8px;flex-wrap:wrap}";
   document.head.appendChild(st);
 
   var host = function () { return $("view-settings"); };
@@ -44,6 +48,29 @@
   var pwField = field("currentPassword", "Current password", "password", 'autocomplete="current-password"');
   var codeField = '<label data-codebox hidden>Verification code' +
     '<input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"></label>';
+
+  function when(s) {
+    if (!s) return "";
+    var d = new Date(String(s).replace(" ", "T") + "Z");
+    return isNaN(d) ? "" : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  // One passkey: name, dates, and Rename / Remove (each opens its own small form).
+  function passkeyRow(p) {
+    var sub = "Added " + (when(p.created) || "recently") + " · " + (p.lastUsed ? "last used " + when(p.lastUsed) : "never used");
+    var hid = '<input type="hidden" name="id" value="' + p.id + '">';
+    return '<div class="st-row"><div class="st-top"><div class="t"><b>' + esc(p.label) + "</b><small>" + sub + "</small></div>" +
+      '<div class="st-pk"><button type="button" class="st-btn" data-st="toggle" data-key="pkrename' + p.id + '">Rename</button>' +
+      '<button type="button" class="st-btn danger" data-st="toggle" data-key="pkremove' + p.id + '">Remove</button></div></div>' +
+      '<form class="st-form" data-form="pkrename' + p.id + '" hidden novalidate autocomplete="off">' + hid +
+        field("label", "Passkey name", "text", 'maxlength="40" value="' + esc(p.label) + '"') +
+        '<p class="st-err" role="alert"></p><div class="st-actions"><button type="submit" class="st-btn pri">Save name</button>' +
+        '<button type="button" class="st-btn" data-st="toggle" data-key="pkrename' + p.id + '">Cancel</button></div></form>' +
+      '<form class="st-form" data-form="pkremove' + p.id + '" hidden novalidate autocomplete="off">' + hid + pwField +
+        '<p class="st-note">You will no longer be able to use this passkey to recover your account. You can also delete it from your device or password manager.</p>' +
+        '<p class="st-err" role="alert"></p><div class="st-actions"><button type="submit" class="st-btn danger pri">Remove passkey</button>' +
+        '<button type="button" class="st-btn" data-st="toggle" data-key="pkremove' + p.id + '">Cancel</button></div></form></div>';
+  }
 
   function row(key, title, value, form, btn, save) {
     return '<div class="st-row"><div class="st-top"><div class="t"><b>' + title + "</b><small>" + value + "</small></div>" +
@@ -98,6 +125,16 @@
     }
     h += "</section>";
 
+    if (mfa) {
+      var pks = d.passkeys || [], full = pks.length >= (d.passkeyMax || 10);
+      h += '<section class="st-card"><h3>Passkeys</h3>' +
+        '<div class="st-row"><div class="st-top"><div class="t"><b>Use your fingerprint, face or screen lock</b>' +
+        "<small>" + (pks.length ? pks.length + " saved. A passkey lets you recover your account without a code." :
+          "You have no passkeys yet. Add one to recover your account without a code.") + "</small></div>" +
+        '<button type="button" class="st-btn pri" data-st="pkadd"' + (full ? " disabled" : "") + ">Add a passkey</button></div>" +
+        '<p class="st-err" id="pkAddMsg" role="alert"></p></div>' + pks.map(passkeyRow).join("") + "</section>";
+    }
+
     h += '<section class="st-card"><h3>Appearance</h3><div class="st-row"><div class="st-top"><div class="t"><b>Dark mode</b></div>' +
       '<button type="button" class="st-btn" data-st="theme">' + (dark ? "Turn off" : "Turn on") + "</button></div></div></section>";
 
@@ -128,7 +165,8 @@
     if (key === "phone") data.phone = String(data.phone || "").replace(/\D/g, "");
 
     btn.disabled = true;
-    var r = await Api.post(ACTIONS[key], data);
+    var base = key.replace(/\d+$/, "");
+    var r = await Api.post(ACTIONS[base], data);
     btn.disabled = false;
     if (!r.ok) {
       if (r.status === 401 && r.expired) { window.location.replace("index.html"); return; }
@@ -147,7 +185,7 @@
     }
     if (key === "codes") codes = r.codes;
     await load();
-    if (typeof toast === "function") toast(DONE[key]);
+    if (typeof toast === "function") toast(DONE[base]);
   }
 
   function download() {
@@ -164,6 +202,26 @@
     URL.revokeObjectURL(url);
   }
 
+  async function addPasskey(btn) {
+    var msg = $("pkAddMsg");
+    msg.className = "st-err";
+    msg.textContent = "";
+    if (!global.Passkey || !Passkey.supported()) { msg.textContent = "This browser doesn’t support passkeys."; return; }
+    btn.disabled = true;
+    msg.className = "st-err ok";
+    msg.textContent = "Follow the prompt on your device…";
+    var r = await Passkey.register();
+    if (!r.ok) {
+      if (r.status === 401 && r.expired) { window.location.replace("index.html"); return; }
+      btn.disabled = false;
+      msg.className = "st-err";
+      msg.textContent = r.cancelled ? "" : (r.error || "Could not add the passkey.");
+      return;
+    }
+    await load();
+    if (typeof toast === "function") toast("Passkey added");
+  }
+
   document.addEventListener("click", function (e) {
     var el = e.target.closest("#view-settings [data-st]");
     if (!el) return;
@@ -173,6 +231,8 @@
       var open = form.hidden;
       host().querySelectorAll(".st-form").forEach(function (f) { f.hidden = true; });
       if (open) { form.reset(); form.hidden = false; var first = form.querySelector("input,select"); if (first) first.focus(); }
+    } else if (act === "pkadd") {
+      addPasskey(el);
     } else if (act === "dl" && codes) {
       download();
     } else if (act === "copy" && codes) {
