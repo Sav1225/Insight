@@ -82,6 +82,25 @@ function settings_verify_change(array $u, string $t, bool $nomfa, string $kind, 
     unset($_SESSION['chg']);                                  // single use
 }
 
+/** The "id" sent by the page, as a positive integer (accepts 12 or "12"; anything else becomes 0, which matches nothing). */
+function settings_id_input(): int
+{
+    $v = input()['id'] ?? 0;
+    return (is_int($v) || (is_string($v) && ctype_digit($v) && strlen($v) <= 12)) ? (int)$v : 0;
+}
+
+/** The account's passkeys, shaped for the Settings page. */
+function settings_passkeys(int $uid): array
+{
+    return array_map(fn($r) => [
+        'id'        => (int)$r['id'],
+        'label'     => (string)$r['label'],
+        'created'   => $r['created_at'],
+        'lastUsed'  => $r['last_used_at'],
+        'transports' => (string)($r['transports'] ?? ''),
+    ], pk_list($uid));
+}
+
 function handle_settings(string $action): void
 {
     [$u, $t, $nomfa] = settings_row();
@@ -97,9 +116,31 @@ function handle_settings(string $action): void
                 $st = db()->prepare('SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN used_at IS NULL THEN 1 ELSE 0 END), 0) AS unused FROM recovery_codes WHERE user_id = ?');
                 $st->execute([$uid]);
                 $c = $st->fetch();
-                $o += ['question' => $u['question'], 'questions' => QUESTIONS, 'codesTotal' => (int)$c['total'], 'codesUnused' => (int)$c['unused']];
+                $o += ['question' => $u['question'], 'questions' => QUESTIONS, 'codesTotal' => (int)$c['total'], 'codesUnused' => (int)$c['unused'],
+                       'passkeys' => settings_passkeys($uid), 'passkeyMax' => (int)PK_MAX_PER_USER];
             }
             out($o);
+        }
+
+        // Rename one of the logged-in account's passkeys. Only the label changes; the key itself is untouched.
+        case 'settings_passkey_rename': {
+            if ($nomfa) fail('Passkeys are only available for accounts with an authenticator app.', 400);
+            $label = trim((string)preg_replace('/[\x00-\x1F\x7F]+/u', ' ', str('label', 200)));
+            if (mb_strlen($label) < 1 || mb_strlen($label) > 40) fail('Give the passkey a name of 1 to 40 characters.', 400, ['field' => 'label']);
+            $st = db()->prepare('UPDATE passkeys SET label = ? WHERE id = ? AND user_id = ?');
+            $st->execute([$label, settings_id_input(), $uid]);
+            if ($st->rowCount() < 1) fail('That passkey was not found. It may already have been removed.', 404);
+            out(['ok' => true]);
+        }
+
+        // Remove a passkey. Asks for the CURRENT password first, like the other sensitive changes.
+        case 'settings_passkey_delete': {
+            if ($nomfa) fail('Passkeys are only available for accounts with an authenticator app.', 400);
+            settings_confirm_password($u, $t);
+            $st = db()->prepare('DELETE FROM passkeys WHERE id = ? AND user_id = ?');
+            $st->execute([settings_id_input(), $uid]);
+            if ($st->rowCount() < 1) fail('That passkey was not found. It may already have been removed.', 404);
+            out(['ok' => true]);
         }
 
         case 'settings_profile': {
