@@ -535,7 +535,7 @@ try {
             if ($channel === 'sms') {
                 $sendScope = 'smssend:' . $u['id'];
                 $wait = lock_left($sendScope);
-                if ($wait > 0) fail('Too many codes were requested. Try again in ' . (int)ceil($wait / 60) . ' minute(s).', 429, ['locked' => $wait]);
+                if ($wait > 0) fail('Too many codes were requested. ' . lock_text($wait), 429, ['locked' => $wait]);
             }
 
             $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -544,7 +544,7 @@ try {
             $stash = fn(int $ttl) => $_SESSION['nomfa_code'] = ['uid' => (int)$u['id'], 'hash' => password_hash($code, PASSWORD_DEFAULT), 'exp' => time() + $ttl, 'sent' => time()];
 
             if ($channel === 'sms') {
-                lock_fail($sendScope, (int)SMS_MAX_PER_HOUR, 3600, false);   // counts this send; locks for 1 h at the cap
+                lock_fail($sendScope, (int)SMS_MAX_PER_HOUR, 60);   // counts this send; at the cap it locks for 60 s, then 120 s, 240 s ... (max 1 h)
                 if (!send_otp_sms($u['phone'], $code, 'reset')) {
                     fail('We could not send the text message right now. Please try again in a moment.', 502);
                 }
