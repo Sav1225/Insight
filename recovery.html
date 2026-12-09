@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>inSight | Recovery code</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+      color: #1f2937;
+      background: linear-gradient(90deg, #8b3150 0%, #6b1f3d 50%, #2e1020 100%);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 40px;
+      gap: 24px;
+    }
+
+    .form-side { display: flex; justify-content: center; }
+    .brand-side { display: flex; justify-content: center; }
+
+    /* ---------- CARD ---------- */
+    .card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      padding: 40px 36px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      background:
+        radial-gradient(circle at 0% 0%, #fde3f0 0%, rgba(253, 227, 240, 0) 32%),
+        radial-gradient(circle at 90% 90%, #fde3f0 0%, rgba(253, 227, 240, 0) 36%),
+        #ffffff;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #7a1d41;
+    }
+
+    h1 {
+      text-align: left;
+      font-size: 24px;
+      font-weight: 700;
+      color: #2b1420;
+      margin-top: 14px;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 12px 0 26px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    /* ---------- 3 CODE BOXES ---------- */
+    .code-row {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 22px;
+    }
+
+    .code-box {
+      width: 54px;
+      height: 54px;
+      padding: 0;
+      text-align: center;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 600;
+      color: #2b1420;
+      background: #ffffff;
+      border: 1px solid #e3e5ea;
+      border-radius: 10px;
+    }
+    .code-box:focus {
+      outline: none;
+      border-color: #7a1d41;
+      box-shadow: 0 0 0 1px #7a1d41;
+    }
+    .code-box:disabled { background: #f3f4f6; cursor: not-allowed; }
+    .code-row.has-error .code-box {
+      border-color: #b91c1c;
+      box-shadow: none;
+    }
+
+    /* ---------- HINT / MESSAGE LINE ---------- */
+    .hint {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 26px;
+      min-height: 14px;
+    }
+    .hint.error-text { color: #b91c1c; }
+    .hint.ok { color: #15803d; }
+
+    /* ---------- BUTTON ---------- */
+    .btn-main {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #7a1d41;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+    .btn-main:hover { background: #631634; }
+    .btn-main:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .note {
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.9;
+      color: #6b7280;
+    }
+
+    .alt-link {
+      display: block;
+      text-align: center;
+      margin-top: 36px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7a1d41;
+      text-decoration: none;
+    }
+    .alt-link:hover { text-decoration: underline; }
+
+    /* ---------- RIGHT SIDE: WHITE LOGO CIRCLE ---------- */
+    .logo-circle {
+      width: 270px;
+      height: 270px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffd6ec 100%);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* ---------- MOBILE ---------- */
+    @media (max-width: 800px) {
+      .page { grid-template-columns: 1fr; padding: 20px; }
+      .brand-side { order: -1; }
+      .logo-circle { width: 160px; height: 160px; }
+      .card { padding: 28px 20px; }
+    }
+  </style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+
+<body>
+  <main class="page">
+
+    <!-- LEFT: recovery code card -->
+    <section class="form-side">
+      <div class="card">
+        <p class="eyebrow">ACCOUNT RECOVERY</p>
+        <h1>Enter recovery code</h1>
+        <p class="subtitle">Enter a 3-digit code from the recovery code list<br>you saved when you created your account.</p>
+
+        <form id="recoveryForm" novalidate>
+          <label for="digit1">One-time recovery code</label>
+
+          <div class="code-row" id="codeRow">
+            <input type="text" id="digit1" class="code-box" inputmode="numeric" maxlength="1" aria-label="Digit 1">
+            <input type="text" id="digit2" class="code-box" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+            <input type="text" id="digit3" class="code-box" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+          </div>
+
+          <p class="hint" id="recoveryHint" role="status">Choose an unused code from your saved list.</p>
+
+          <button type="submit" class="btn-main" id="recoverBtn">Recover account</button>
+        </form>
+
+        <p class="note">Each recovery code can only be used once.<br>Keep your remaining codes somewhere safe.</p>
+
+        <a href="forgot.html" class="alt-link" id="differentMethod">Use a different recovery method</a>
+      </div>
+    </section>
+
+    <!-- RIGHT: logo in white circle -->
+    <section class="brand-side">
+      <div class="logo-circle">
+        <img src="image/logo2.png" alt="inSight logo">
+        <span class="tape t1"></span><span class="tape t2"></span>
+      </div>
+      <div class="hl">One more <em>step.</em></div>
+      <p class="hsub">Verify it's really you to continue.</p>
+    </section>
+
+  </main>
+
+  <script src="api.js?v=5"></script>
+  <script>
+    const form = document.getElementById("recoveryForm");
+    const codeRow = document.getElementById("codeRow");
+    const boxes = Array.from(document.querySelectorAll(".code-box"));
+    const hint = document.getElementById("recoveryHint");
+    const recoverBtn = document.getElementById("recoverBtn");
+
+    const DEFAULT_HINT = hint.textContent;
+    let locked = false;
+
+    function setHint(text, type) {
+      hint.textContent = text;
+      hint.className = "hint" + (type ? " " + type : "");
+    }
+
+    function clearError() {
+      codeRow.classList.remove("has-error");
+      if (!locked) setHint(DEFAULT_HINT);
+    }
+
+    // The server counts the tries; here we only lock the screen when it says so
+    function lockScreen(text, seconds) {
+      locked = true;
+      boxes.forEach((b) => (b.disabled = true));
+      recoverBtn.disabled = true;
+      codeRow.classList.add("has-error");
+      setHint(text, "error-text");
+      if (seconds) Api.lockBanner(seconds, recoverBtn, () => {
+        locked = false;
+        boxes.forEach((b) => (b.disabled = false));
+        recoverBtn.disabled = false;
+        codeRow.classList.remove("has-error");
+        setHint(DEFAULT_HINT);
+        boxes[0].focus();
+      });
+    }
+
+    // Must come from the "Forgot password" screen
+    Api.get("reset_question").then((st) => {
+      if (!st.ok) window.location.replace("forgot.html");
+    });
+
+    boxes[0].focus();
+
+    boxes.forEach((box, i) => {
+      box.addEventListener("input", () => {
+        box.value = box.value.replace(/\D/g, "");
+        clearError();
+        if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+      });
+
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && i > 0) {
+          boxes[i - 1].focus();
+        } else if (e.key === "ArrowLeft" && i > 0) {
+          boxes[i - 1].focus();
+        } else if (e.key === "ArrowRight" && i < boxes.length - 1) {
+          boxes[i + 1].focus();
+        }
+      });
+
+      box.addEventListener("focus", () => box.select());
+
+      box.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData("text");
+        const digits = text.replace(/\D/g, "").slice(0, boxes.length);
+        digits.split("").forEach((d, idx) => { boxes[idx].value = d; });
+        boxes[Math.min(digits.length, boxes.length - 1)].focus();
+        clearError();
+      });
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (locked) return;
+
+      const code = boxes.map((b) => b.value).join("");
+
+      if (code.length < boxes.length) {
+        codeRow.classList.add("has-error");
+        setHint("Please enter all 3 digits.", "error-text");
+        return;
+      }
+
+      recoverBtn.disabled = true;
+      const res = await Api.post("verify_recovery_code", { code });
+      recoverBtn.disabled = false;
+
+      if (res.ok) {
+        codeRow.classList.remove("has-error");
+        setHint("Code accepted! Taking you to set a new password...", "ok");
+        boxes.forEach((b) => (b.disabled = true));
+        recoverBtn.disabled = true;
+        locked = true;
+        setTimeout(() => { window.location.href = res.next; }, 800);
+        return;
+      }
+
+      if (res.expired) { window.location.replace("forgot.html"); return; }
+
+      boxes.forEach((b) => (b.value = ""));
+      if (res.status === 429) return lockScreen(res.error, res.locked);
+      codeRow.classList.add("has-error");
+      setHint(res.error, "error-text");
+      boxes[0].focus();
+    });
+  </script>
+</body>
+</html>

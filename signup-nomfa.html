@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>inSight | Create account (no MFA)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+      color: #1f2937;
+      background: linear-gradient(90deg, #8b3150 0%, #6b1f3d 50%, #2e1020 100%);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 40px;
+      gap: 24px;
+    }
+
+    .form-side { display: flex; justify-content: center; }
+    .brand-side { display: flex; justify-content: center; }
+
+    /* ---------- CARD ---------- */
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      padding: 32px 36px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 { text-align: center; font-size: 26px; font-weight: 700; color: #1b1b1f; }
+
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      font-size: 12px;
+      margin: 8px 0 22px;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="password"] {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #1f2937;
+      background: #fafbfc;
+      border: 1px solid #e6e8ee;
+      border-radius: 10px;
+    }
+    input::placeholder { color: #a0a4ae; }
+    input:focus {
+      outline: none;
+      border-color: #6b1f3d;
+      box-shadow: 0 0 0 3px rgba(107, 31, 61, 0.12);
+    }
+    input.invalid { border-color: #b91c1c; }
+
+    /* Phone with +63 box */
+    .phone-wrap {
+      display: flex;
+      overflow: hidden;
+      background: #fafbfc;
+      border: 1px solid #e6e8ee;
+      border-radius: 10px;
+    }
+    .phone-wrap:focus-within {
+      border-color: #6b1f3d;
+      box-shadow: 0 0 0 3px rgba(107, 31, 61, 0.12);
+    }
+    .phone-wrap.invalid { border-color: #b91c1c; }
+    .prefix {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 12px;
+      color: #8b909c;
+      border-right: 1px solid #e6e8ee;
+    }
+    .phone-wrap input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .field-error {
+      margin-top: 5px;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #b91c1c;
+    }
+    .field-error:empty { display: none; }
+
+    .form-error {
+      margin-top: 4px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #b91c1c;
+    }
+    .form-error:empty { display: none; }
+
+    .btn-main {
+      width: 100%;
+      height: 44px;
+      margin-top: 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #651f3b;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(107, 31, 61, 0.3);
+    }
+    .btn-main:hover { background: #561830; }
+    .btn-main:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .login-line {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 11px;
+      color: #6b7280;
+    }
+    .login-line a { font-weight: 700; color: #6b1f3d; text-decoration: none; }
+
+    .back-link {
+      display: block;
+      margin-top: 12px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #7a1d41;
+      text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    /* ---------- RIGHT: LOGO CIRCLE ---------- */
+    .logo-circle {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffd6ec 100%);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .logo-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* ---------- MOBILE ---------- */
+    @media (max-width: 800px) {
+      .page { grid-template-columns: 1fr; padding: 20px; }
+      .brand-side { order: -1; }
+      .logo-circle { width: 140px; height: 140px; }
+      .card { padding: 26px 20px; }
+    }
+    .opt { font-weight: 400; color: #8b909c; }
+  </style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+
+<body>
+  <main class="page">
+
+    <!-- LEFT: sign up card -->
+    <section class="form-side">
+      <form class="card" id="signupForm" novalidate>
+        <h1>Create your account</h1>
+        <p class="subtitle">Enter your details to create your account.</p>
+
+        <div class="field">
+          <label for="lastName">Last Name</label>
+          <input type="text" id="lastName" maxlength="60" placeholder="Dela Cruz" autocomplete="family-name">
+          <p class="field-error" id="lastNameError"></p>
+        </div>
+
+        <div class="field">
+          <label for="firstName">First Name</label>
+          <input type="text" id="firstName" maxlength="60" placeholder="Juan" autocomplete="given-name">
+          <p class="field-error" id="firstNameError"></p>
+        </div>
+
+        <div class="field">
+          <label for="middleName">Middle Name <span class="opt">(optional)</span></label>
+          <input type="text" id="middleName" maxlength="60" placeholder="Santos" autocomplete="additional-name">
+          <p class="field-error" id="middleNameError"></p>
+          <p class="field-error" id="fullNameError"></p>
+        </div>
+
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" maxlength="30" placeholder="juan.delacruz" autocomplete="username" autocapitalize="none" spellcheck="false">
+          <p class="field-error" id="usernameError"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="name@example.com" autocomplete="email">
+          <p class="field-error" id="emailError"></p>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <div class="phone-wrap" id="phoneWrap">
+            <span class="prefix">+63</span>
+            <input type="tel" id="phone" inputmode="numeric" maxlength="11" placeholder="9XX XXX XXXX" autocomplete="tel-national">
+          </div>
+          <p class="field-error" id="phoneError"></p>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Create a strong password" autocomplete="new-password">
+          <p class="field-error" id="passwordError"></p>
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password">
+          <p class="field-error" id="confirmPasswordError"></p>
+        </div>
+
+        <p class="form-error" id="formError" role="alert"></p>
+
+        <button type="submit" class="btn-main" id="createBtn">Create account</button>
+
+        <p class="login-line">Already have an account? <a href="login-nomfa.html">Log in</a></p>
+        <a href="index.html" class="back-link">Back to start</a>
+      </form>
+    </section>
+
+    <!-- RIGHT: logo -->
+    <section class="brand-side">
+      <div class="logo-circle">
+        <img src="image/logo2.png" alt="inSight logo">
+        <span class="tape t1"></span><span class="tape t2"></span>
+      </div>
+      <div class="hl">Join <em>inSight.</em></div>
+      <p class="hsub">Create your account in a minute.</p>
+    </section>
+
+  </main>
+
+  <script src="api.js?v=5"></script>
+  <script>
+/* inSight - adds a show / hide (eye) button to every password box that does not have one yet. */
+(function () {
+  "use strict";
+
+  var EYE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#6b1f3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+  var css = document.createElement("style");
+  css.textContent =
+    ".pw-wrap{position:relative;display:block}" +
+    ".pw-wrap input{padding-right:44px !important}" +
+    ".pw-eye{position:absolute;top:0;bottom:0;right:0;width:42px;background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
+    ".pw-eye:focus-visible{outline:2px solid #6b1f3d;border-radius:8px}";
+  document.head.appendChild(css);
+
+  document.querySelectorAll('input[type="password"]').forEach(function (input) {
+    if (input.closest(".password-wrap, .pw-wrap")) return;           // already has its own button
+
+    var wrap = document.createElement("div");
+    wrap.className = "pw-wrap";
+    // keep the spacing under the box where it was, so the eye stays centred on the box itself
+    var mb = getComputedStyle(input).marginBottom;
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    wrap.style.marginBottom = mb;
+    input.style.marginBottom = "0";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pw-eye";
+    btn.setAttribute("aria-label", "Show password");
+    btn.innerHTML = EYE;
+    btn.addEventListener("click", function () {
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.innerHTML = show ? EYE_OFF : EYE;
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+    wrap.appendChild(btn);
+  });
+})();
+</script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // ---------- NAMES: letters only, never numbers ----------
+    const NAME_BAD = /[^\p{L}\s.'’-]/gu;
+    function nameProblem(id, label, required) {
+      const v = $(id).value.trim().replace(/\s+/g, " ");
+      if (!v) return required ? "Please enter your " + label.toLowerCase() + "." : "";
+      if (/\d/.test(v)) return label + " can’t contain numbers.";
+      if (!/^\p{L}[\p{L}\s.'’-]*$/u.test(v)) return label + " can only contain letters.";
+      if (required && v.length < 2) return label + " needs at least 2 letters.";
+      return "";
+    }
+    // Digits and symbols are removed as they are typed or pasted
+    ["lastName", "firstName", "middleName"].forEach((id) => {
+      $(id).addEventListener("input", (e) => {
+        const clean = e.target.value.replace(NAME_BAD, "");
+        const hadBad = clean !== e.target.value;
+        if (hadBad) {
+          e.target.value = clean;
+          $(id + "Error").textContent = "Numbers and symbols aren’t allowed in names.";
+          e.target.classList.add("invalid");
+        }
+        $("fullNameError").textContent = "";
+        ["lastName", "firstName", "middleName"].forEach((x) => { if (!$(x + "Error").textContent) $(x).classList.remove("invalid"); });
+      });
+    });
+    // Usernames: lower case, letters / numbers / . / _ only
+    $("username").addEventListener("input", (e) => {
+      e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30);
+    });
+
+
+    // ---------- VALIDATION ----------
+    function phoneDigits() {
+      let d = $("phone").value.replace(/\D/g, "");
+      if (d.startsWith("0")) d = d.slice(1);
+      return d;
+    }
+
+    const checks = {
+      lastName: () => nameProblem("lastName", "Last name", true),
+      firstName: () => nameProblem("firstName", "First name", true),
+      middleName: () => nameProblem("middleName", "Middle name", false),
+      username: () => {
+        const v = $("username").value.trim();
+        if (!v) return "Please choose a username.";
+        return /^[a-z0-9._]{3,30}$/.test(v) ? "" : "Username: 3 to 30 characters, using letters, numbers, dots and underscores.";
+      },
+      email: () => {
+        const v = $("email").value.trim();
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "" : "Please enter a valid email address.";
+      },
+      phone: () => (/^9\d{9}$/.test(phoneDigits()) ? "" : "Enter a valid PH mobile number, for example 9171234567."),
+      password: () => {
+        const v = $("password").value;
+        const missing = [];
+        if (v.length < 8) missing.push("8+ characters");
+        if (!/[a-z]/.test(v)) missing.push("a lowercase letter");
+        if (!/[A-Z]/.test(v)) missing.push("an uppercase letter");
+        if (!/\d/.test(v)) missing.push("a number");
+        if (!/[^A-Za-z0-9]/.test(v)) missing.push("a symbol");
+        return missing.length ? "Password needs " + missing.join(", ") + "." : "";
+      },
+      confirmPassword: () => {
+        const v = $("confirmPassword").value;
+        if (!v) return "Please re-enter your password.";
+        return v === $("password").value ? "" : "Passwords do not match.";
+      }
+    };
+
+    function validateField(name) {
+      const msg = checks[name]();
+      $(name + "Error").textContent = msg;
+      const target = name === "phone" ? $("phoneWrap") : $(name);
+      target.classList.toggle("invalid", !!msg);
+      return !msg;
+    }
+
+    function validateAll() {
+      let firstBad = null;
+      Object.keys(checks).forEach((name) => {
+        if (!validateField(name) && !firstBad) firstBad = $(name);
+      });
+      if (firstBad) firstBad.focus();
+      return !firstBad;
+    }
+
+    Object.keys(checks).forEach((name) => {
+      const el = $(name);
+      el.addEventListener("blur", () => {
+        if (el.value !== "" || $(name + "Error").textContent) validateField(name);
+      });
+      el.addEventListener("input", () => {
+        if ($(name + "Error").textContent) validateField(name);
+        if (name === "password" && $("confirmPassword").value) validateField("confirmPassword");
+        $("formError").textContent = "";
+      });
+    });
+
+    // Phone: numbers only
+    $("phone").addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 11);
+    });
+
+    // ---------- CREATE ACCOUNT ----------
+    $("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("formError").textContent = "";
+
+      if (!validateAll()) return;
+
+      const btn = $("createBtn");
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+
+      const res = await Api.post("nomfa_signup", {
+        lastName: $("lastName").value.trim(),
+        firstName: $("firstName").value.trim(),
+        middleName: $("middleName").value.trim(),
+        username: $("username").value.trim().toLowerCase(),
+        email: $("email").value.trim().toLowerCase(),
+        phone: phoneDigits(),
+        password: $("password").value
+      });
+
+      if (!res.ok) {
+        if (res.field && $(res.field + "Error")) {
+          $(res.field + "Error").textContent = res.error;
+          if (res.field === "fullName") {
+            ["lastName", "firstName", "middleName"].forEach((x) => $(x).classList.add("invalid"));
+            $("lastName").focus();
+          } else {
+            (res.field === "phone" ? $("phoneWrap") : $(res.field)).classList.add("invalid");
+            $(res.field).focus();
+          }
+        } else {
+          $("formError").textContent = res.error;
+        }
+        btn.disabled = false;
+        btn.textContent = "Create account";
+        return;
+      }
+
+      // Tell the login page to show a success message
+      try { sessionStorage.setItem("noMfaSignupDone", res.email); } catch (err) {}
+      window.location.href = "login-nomfa.html";
+    });
+  </script>
+</body>
+</html>

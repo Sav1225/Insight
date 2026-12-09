@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>inSight | Log in</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+      color: #1f2937;
+      background: linear-gradient(90deg, #8b3150 0%, #6b1f3d 50%, #2e1020 100%);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 40px;
+      gap: 24px;
+    }
+
+    /* ---------- LEFT SIDE ---------- */
+    .brand-side { display: flex; justify-content: center; }
+
+    .logo-circle {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffd6ec 100%);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ---------- RIGHT SIDE (CARD) ---------- */
+    .form-side { display: flex; justify-content: center; }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 { text-align: center; font-size: 28px; font-weight: 700; }
+
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+      margin: 8px 0 28px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 18px;
+      font-family: inherit;
+    }
+    input:focus { outline: 2px solid #6b1f3d; background: #ffffff; }
+
+    /* Password + eye icon */
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 44px; }
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+    }
+
+    .forgot {
+      display: block;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b1f3d;
+      text-decoration: none;
+      margin-top: -6px;
+      margin-bottom: 18px;
+    }
+
+    .error {
+      color: #b91c1c;
+      font-size: 13px;
+      min-height: 18px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .error.success { color: #15803d; }
+
+    /* Log in button */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #6b1f3d;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(107, 31, 61, 0.35);
+    }
+    .btn-primary:hover { background: #561830; }
+
+/* Sign up text */
+    .signup { margin-top: 28px; text-align: center; font-size: 14px; color: #6b7280; }
+    .signup a { color: #6b1f3d; font-weight: 700; text-decoration: none; }
+
+    /* ---------- MOBILE ---------- */
+    @media (max-width: 800px) {
+      .page { grid-template-columns: 1fr; padding: 20px; }
+      .logo-circle { width: 160px; height: 160px; }
+      .card { padding: 28px 22px; }
+    }
+  </style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+
+<body>
+  <main class="page">
+
+    <!-- LEFT: logo -->
+    <section class="brand-side">
+      <div class="logo-circle">
+        <img src="image/logo2.png" alt="inSight logo">
+        <span class="tape t1"></span><span class="tape t2"></span>
+      </div>
+      <div class="hl">Know it's <em>really you.</em></div>
+      <p class="hsub">Log in with your password, then prove it with the method you trust.</p>
+    </section>
+
+    <!-- RIGHT: login card -->
+    <section class="form-side">
+      <div class="card">
+        <h1>Log in</h1>
+        <p class="subtitle">Welcome back! Please enter your details.</p>
+
+        <form id="loginForm" novalidate>
+          <label for="email">Email, phone number or username</label>
+          <input type="text" id="email" placeholder="Email, phone number or username" autocomplete="username" autocapitalize="none" spellcheck="false">
+
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+            <button type="button" id="togglePassword" class="eye-btn" aria-label="Show password">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+
+          <a href="forgot.html" class="forgot" id="forgotLink">Forgot password?</a>
+
+          <p id="loginError" class="error" role="alert"></p>
+
+          <button type="submit" class="btn-primary" id="loginBtn">Log in</button>
+        </form>
+
+<p class="signup">Don't have an account? <a href="signup.html" id="signupLink">Sign up</a></p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="api.js?v=5"></script>
+  <script>
+    const form = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const errorBox = document.getElementById("loginError");
+    const toggleBtn = document.getElementById("togglePassword");
+
+    // Show / hide password
+    toggleBtn.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+    });
+
+    // Step 1 of MFA: the server checks the password, then we go to the verification screen
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      errorBox.classList.remove("success");
+
+      if (!email || !password) {
+        errorBox.textContent = "Please enter your email, phone number or username, and your password.";
+        return;
+      }
+
+
+      const loginBtn = document.getElementById("loginBtn");
+      const res = await Api.post("login", { identifier: email, password });
+      if (!res.ok) {
+        errorBox.textContent = res.error;
+        if (res.locked) {
+          Api.lockBanner(res.locked, loginBtn, () => { loginBtn.disabled = false; });
+          loginBtn.disabled = true;
+          errorBox.textContent = "";
+        }
+        return;
+      }
+      window.location.href = res.next;       // verify.html
+    });
+
+    // Message after "Forgot password" -> new password
+    try {
+      const justReset = sessionStorage.getItem("resetDone");
+      if (justReset) {
+        sessionStorage.removeItem("resetDone");
+        emailInput.value = justReset;
+        errorBox.textContent = "Password updated! Log in with your new password.";
+        errorBox.classList.add("success");
+        passwordInput.focus();
+      }
+    } catch (err) {}
+  </script>
+</body>
+</html>

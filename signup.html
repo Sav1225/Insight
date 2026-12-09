@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>inSight | Create account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    body {
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+      color: #1f2937;
+      background: linear-gradient(90deg, #8b3150 0%, #6b1f3d 50%, #2e1020 100%);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    /* ---------- BIG WHITE CARD ---------- */
+    .shell {
+      width: 100%;
+      max-width: 850px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      padding: 34px 36px 44px;
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ---------- LEFT: FORM ---------- */
+    .header { text-align: center; margin-bottom: 22px; }
+
+    .step-pill {
+      display: inline-block;
+      padding: 5px 11px;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #ffffff;
+      background: #6b1f3d;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 10px 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #1b1b1f;
+    }
+
+    .subtitle { font-size: 11px; color: #6b7280; }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="password"] {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #1f2937;
+      background: #fafbfc;
+      border: 1px solid #e6e8ee;
+      border-radius: 10px;
+    }
+    input::placeholder { color: #a0a4ae; }
+    input:focus {
+      outline: none;
+      border-color: #6b1f3d;
+      box-shadow: 0 0 0 3px rgba(107, 31, 61, 0.12);
+    }
+    input.invalid { border-color: #b91c1c; }
+
+    /* Phone with +63 box */
+    .phone-wrap {
+      display: flex;
+      overflow: hidden;
+      background: #fafbfc;
+      border: 1px solid #e6e8ee;
+      border-radius: 10px;
+    }
+    .phone-wrap:focus-within {
+      border-color: #6b1f3d;
+      box-shadow: 0 0 0 3px rgba(107, 31, 61, 0.12);
+    }
+    .phone-wrap.invalid { border-color: #b91c1c; }
+    .prefix {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 12px;
+      color: #8b909c;
+      border-right: 1px solid #e6e8ee;
+    }
+    .phone-wrap input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .field-error {
+      margin-top: 5px;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #b91c1c;
+    }
+    .field-error:empty { display: none; }
+
+    /* ---------- RIGHT: RECOVERY SETUP ---------- */
+    .right { margin-top: 84px; }
+
+    .panel {
+      padding: 14px 14px 16px;
+      background: #f8f9fb;
+      border: 1px solid #eceef2;
+      border-radius: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .panel-head h2 { font-size: 14px; font-weight: 700; color: #1b1b1f; }
+    .panel-head p {
+      margin-top: 3px;
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: #6b7280;
+    }
+
+    .pill-soft {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #6b1f3d;
+      background: #f3e6ec;
+      border-radius: 999px;
+    }
+
+    .mini-card {
+      margin-top: 10px;
+      padding: 12px;
+      background: #ffffff;
+      border: 1px solid #eceef2;
+      border-radius: 12px;
+    }
+
+    .mini-head { display: flex; justify-content: space-between; align-items: center; }
+    .mini-title { font-size: 10.5px; font-weight: 700; color: #1f2937; }
+    .count { font-size: 10px; font-weight: 700; color: #6b1f3d; }
+
+    /* Dropdown row */
+    .select-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .select-row select {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 18px 4px 0;
+      font-family: inherit;
+      font-size: 11.5px;
+      color: #2b1420;
+      cursor: pointer;
+      background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right center;
+      border: none;
+      appearance: none;
+      -webkit-appearance: none;
+      text-overflow: ellipsis;
+    }
+    .select-row select:required:invalid { color: #8b909c; }
+    .select-row select:focus { outline: none; }
+    .required { flex-shrink: 0; font-size: 10px; font-weight: 700; color: #6b1f3d; }
+
+    #answerBlock { margin-top: 10px; }
+    #answerBlock input { height: 34px; }
+
+    /* Recovery code tiles */
+    .codes { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+    .codes.center { justify-content: center; }
+    .tile {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #651f3b;
+      border-radius: 12px;
+      animation: pop 0.35s ease both;
+    }
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .mini-note { font-size: 9.5px; line-height: 1.5; color: #6b7280; }
+
+    /* Button + login link */
+    .form-error {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 11px;
+      color: #b91c1c;
+    }
+    .form-error:empty { display: none; }
+
+    .btn-main {
+      width: 100%;
+      height: 40px;
+      margin-top: 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #651f3b;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(107, 31, 61, 0.3);
+    }
+    .btn-main:hover { background: #561830; }
+    .btn-main:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .login-line {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 11px;
+      color: #6b7280;
+    }
+    .login-line a { font-weight: 700; color: #6b1f3d; text-decoration: none; }
+
+    /* ---------- SUCCESS POPUP ---------- */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(20, 5, 12, 0.7);
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      padding: 28px 26px;
+      text-align: center;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    .modal-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #15803d;
+      border-radius: 50%;
+    }
+    .modal-card h2 { font-size: 20px; color: #1b1b1f; }
+    .modal-card p { margin-top: 8px; font-size: 12px; line-height: 1.6; color: #6b7280; }
+
+    .modal-actions { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
+    .btn-outline {
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b1f3d;
+      background: #ffffff;
+      border: 1px solid #f1cfe1;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: #fdf1f7; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #374151;
+      cursor: pointer;
+    }
+    .check-row input { accent-color: #6b1f3d; width: 15px; height: 15px; }
+
+    /* ---------- PASSKEY POPUP ---------- */
+    .modal-icon.key { background: #6b1f3d; }
+    .modal-icon.key svg { width: 22px; height: 22px; }
+    .opt-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 3px 9px;
+      vertical-align: middle;
+      font-size: 10px;
+      font-weight: 600;
+      color: #6b1f3d;
+      background: #fdf1f7;
+      border: 1px solid #f1cfe1;
+      border-radius: 999px;
+    }
+    .pk-msg { min-height: 18px; font-size: 12px; font-weight: 600; }
+    .pk-msg.error-text { color: #b91c1c; }
+    .pk-msg.ok { color: #15803d; }
+    .btn-skip {
+      margin-top: 10px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-skip:hover { color: #6b1f3d; text-decoration: underline; }
+
+    /* ---------- AUTHENTICATOR APP CARD ---------- */
+    .auth-body { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+    .auth-qr {
+      flex: 0 0 144px;
+      width: 144px;
+      height: 144px;
+      display: grid;
+      place-items: center;
+      padding: 4px;
+      text-align: center;
+      background: #fafbfc;
+      border: 1px solid #e6e8ee;
+      border-radius: 10px;
+    }
+    .auth-qr svg { width: 100%; height: 100%; display: block; }
+    .auth-wait { font-size: 9.5px; line-height: 1.4; color: #8b909c; padding: 0 8px; }
+    .auth-key { flex: 1; min-width: 0; }
+    .auth-key code {
+      display: block;
+      margin: 4px 0 8px;
+      padding: 6px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1.5;
+      letter-spacing: 0.04em;
+      color: #1f2937;
+      background: #f6f1f3;
+      border-radius: 8px;
+      word-break: break-word;
+      user-select: all;
+    }
+    .btn-outline.small { padding: 5px 12px; font-size: 10.5px; }
+    .auth-verify { display: flex; gap: 8px; margin-top: 10px; }
+    .auth-verify input {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      letter-spacing: 0.3em;
+      text-align: center;
+      font-weight: 600;
+    }
+    .auth-verify input::placeholder { letter-spacing: normal; font-weight: 400; }
+    .auth-verify .btn-outline:disabled { opacity: 0.6; cursor: default; }
+    .required.ok { color: #15803d; }
+    .auth-ok { margin-top: 6px; font-size: 10.5px; font-weight: 600; color: #15803d; }
+    .auth-ok:empty { display: none; }
+
+    /* ---------- MOBILE ---------- */
+    @media (max-width: 820px) {
+      /* minmax(0, 1fr): a bare 1fr can't shrink below its content (long select options, the key box), which pushed the page wider than the screen */
+      .shell { grid-template-columns: minmax(0, 1fr); padding: 26px 20px 32px; gap: 8px; }
+      .shell > * { min-width: 0; }
+      select, input { max-width: 100%; }
+      .right { margin-top: 0; }
+    }
+    @media (max-width: 420px) {
+      .auth-body { flex-direction: column; align-items: stretch; }
+      .auth-qr { align-self: center; }
+    }
+    .opt { font-weight: 400; color: #8b909c; }
+  </style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+
+<body>
+  <main class="page">
+
+    <form class="shell" id="signupForm" novalidate>
+
+      <!-- LEFT: profile fields -->
+      <section class="left">
+        <div class="header">
+          <span class="step-pill">STEP 1 OF 2</span>
+          <h1>Create your account</h1>
+          <p class="subtitle">Set up your profile and secure recovery options before you begin.</p>
+        </div>
+
+        <div class="field">
+          <label for="lastName">Last Name</label>
+          <input type="text" id="lastName" maxlength="60" placeholder="Dela Cruz" autocomplete="family-name">
+          <p class="field-error" id="lastNameError"></p>
+        </div>
+
+        <div class="field">
+          <label for="firstName">First Name</label>
+          <input type="text" id="firstName" maxlength="60" placeholder="Juan" autocomplete="given-name">
+          <p class="field-error" id="firstNameError"></p>
+        </div>
+
+        <div class="field">
+          <label for="middleName">Middle Name <span class="opt">(optional)</span></label>
+          <input type="text" id="middleName" maxlength="60" placeholder="Santos" autocomplete="additional-name">
+          <p class="field-error" id="middleNameError"></p>
+          <p class="field-error" id="fullNameError"></p>
+        </div>
+
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" maxlength="30" placeholder="juan.delacruz" autocomplete="username" autocapitalize="none" spellcheck="false">
+          <p class="field-error" id="usernameError"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="name@example.com" autocomplete="email">
+          <p class="field-error" id="emailError"></p>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <div class="phone-wrap" id="phoneWrap">
+            <span class="prefix">+63</span>
+            <input type="tel" id="phone" inputmode="numeric" maxlength="11" placeholder="9XX XXX XXXX" autocomplete="tel-national">
+          </div>
+          <p class="field-error" id="phoneError"></p>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Create a strong password" autocomplete="new-password">
+          <p class="field-error" id="passwordError"></p>
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password">
+          <p class="field-error" id="confirmPasswordError"></p>
+        </div>
+      </section>
+
+      <!-- RIGHT: recovery setup -->
+      <aside class="right">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Recovery setup</h2>
+              <p>Add a backup method so you can regain access if you lose your device.</p>
+            </div>
+            <span class="pill-soft">Step 2</span>
+          </div>
+
+          <!-- Authenticator app (used for login + forgot password) -->
+          <div class="mini-card" id="authCard">
+            <div class="mini-head">
+              <span class="mini-title">Authenticator app</span>
+              <span class="required" id="authBadge">Required</span>
+            </div>
+            <p class="mini-note" style="margin-top:6px">Scan this with Google Authenticator, Authy or Microsoft Authenticator. You’ll use its 6-digit code to log in and to reset your password.</p>
+
+            <div class="auth-body">
+              <div class="auth-qr" id="authQr"><p class="auth-wait">Enter your email address to show the QR code</p></div>
+              <div class="auth-key">
+                <span class="mini-note">Can’t scan? Add it manually with this key:</span>
+                <code id="authKey"></code>
+                <button type="button" class="btn-outline small" id="copyKeyBtn">Copy key</button>
+              </div>
+            </div>
+
+            <div class="auth-verify">
+              <input type="text" id="authCode" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code" autocomplete="off" aria-label="Authenticator code">
+              <button type="button" class="btn-outline" id="authVerifyBtn">Verify</button>
+            </div>
+            <p class="field-error" id="authCodeError"></p>
+            <p class="auth-ok" id="authOk"></p>
+          </div>
+
+          <!-- Question -->
+          <div class="mini-card">
+            <label class="mini-title" for="question">Personal recovery question</label>
+            <div class="select-row">
+              <select id="question" required></select>
+              <span class="required">Required</span>
+            </div>
+            <p class="field-error" id="questionError"></p>
+
+            <div id="answerBlock" hidden>
+              <input type="text" id="answer" placeholder="Type your answer" autocomplete="off" aria-label="Your answer">
+              <p class="field-error" id="answerError"></p>
+            </div>
+          </div>
+        </div>
+
+        <p class="form-error" id="formError" role="alert"></p>
+
+        <button type="submit" class="btn-main" id="createBtn">Create Account</button>
+        <p class="login-line">Already have an account? <a href="index.html">Log in</a></p>
+      </aside>
+
+    </form>
+  </main>
+
+  <!-- SUCCESS POPUP -->
+  <div class="modal" id="successModal" hidden role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <div class="modal-card">
+      <div class="modal-icon">✓</div>
+      <h2 id="successTitle">Account created</h2>
+      <p>Your authenticator app is connected: use its 6-digit code to log in and reset your password. You can generate one-time backup codes any time from <b>Settings &rarr; Security</b> in your dashboard.</p>
+
+      <button type="button" class="btn-main" id="continueBtn">Continue</button>
+    </div>
+  </div>
+
+  <!-- PASSKEY POPUP (optional, shown after the recovery codes) -->
+  <div class="modal" id="passkeyModal" hidden role="dialog" aria-modal="true" aria-labelledby="passkeyTitle">
+    <div class="modal-card">
+      <div class="modal-icon key">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M13.5 9.5l2 2"/></svg>
+      </div>
+      <h2 id="passkeyTitle">Add a passkey? <span class="opt-tag">Optional</span></h2>
+      <p>A passkey lets you recover your account with your fingerprint, face or screen lock instead of typing a code. It stays on your device or in your password manager. You can skip this and still use your other recovery methods.</p>
+      <p class="pk-msg" id="pkMsg" role="status"></p>
+      <button type="button" class="btn-main" id="pkAddBtn">Add passkey</button>
+      <button type="button" class="btn-skip" id="pkSkipBtn">Skip for now</button>
+    </div>
+  </div>
+
+  <script src="api.js?v=5"></script>
+  <script>
+/* inSight - adds a show / hide (eye) button to every password box that does not have one yet. */
+(function () {
+  "use strict";
+
+  var EYE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#6b1f3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+  var css = document.createElement("style");
+  css.textContent =
+    ".pw-wrap{position:relative;display:block}" +
+    ".pw-wrap input{padding-right:44px !important}" +
+    ".pw-eye{position:absolute;top:0;bottom:0;right:0;width:42px;background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
+    ".pw-eye:focus-visible{outline:2px solid #6b1f3d;border-radius:8px}";
+  document.head.appendChild(css);
+
+  document.querySelectorAll('input[type="password"]').forEach(function (input) {
+    if (input.closest(".password-wrap, .pw-wrap")) return;           // already has its own button
+
+    var wrap = document.createElement("div");
+    wrap.className = "pw-wrap";
+    // keep the spacing under the box where it was, so the eye stays centred on the box itself
+    var mb = getComputedStyle(input).marginBottom;
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    wrap.style.marginBottom = mb;
+    input.style.marginBottom = "0";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pw-eye";
+    btn.setAttribute("aria-label", "Show password");
+    btn.innerHTML = EYE;
+    btn.addEventListener("click", function () {
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.innerHTML = show ? EYE_OFF : EYE;
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+    wrap.appendChild(btn);
+  });
+})();
+</script>
+  <script src="totp.js?v=4"></script>
+  <script src="passkey.js?v=4"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // ---------- NAMES: letters only, never numbers ----------
+    const NAME_BAD = /[^\p{L}\s.'’-]/gu;
+    function nameProblem(id, label, required) {
+      const v = $(id).value.trim().replace(/\s+/g, " ");
+      if (!v) return required ? "Please enter your " + label.toLowerCase() + "." : "";
+      if (/\d/.test(v)) return label + " can’t contain numbers.";
+      if (!/^\p{L}[\p{L}\s.'’-]*$/u.test(v)) return label + " can only contain letters.";
+      if (required && v.length < 2) return label + " needs at least 2 letters.";
+      return "";
+    }
+    // Digits and symbols are removed as they are typed or pasted
+    ["lastName", "firstName", "middleName"].forEach((id) => {
+      $(id).addEventListener("input", (e) => {
+        const clean = e.target.value.replace(NAME_BAD, "");
+        const hadBad = clean !== e.target.value;
+        if (hadBad) {
+          e.target.value = clean;
+          $(id + "Error").textContent = "Numbers and symbols aren’t allowed in names.";
+          e.target.classList.add("invalid");
+        }
+        $("fullNameError").textContent = "";
+        ["lastName", "firstName", "middleName"].forEach((x) => { if (!$(x + "Error").textContent) $(x).classList.remove("invalid"); });
+      });
+    });
+    // Usernames: lower case, letters / numbers / . / _ only
+    $("username").addEventListener("input", (e) => {
+      e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30);
+    });
+
+
+    // ---------- AUTHENTICATOR APP (TOTP) ----------
+    // The server makes a new secret for this sign-up. The user adds it to their authenticator app
+    // (QR or manual key) and must type a valid code before the account can be created.
+    // The server keeps the secret (encrypted) - the page only needs it to draw the QR code.
+    let authSecret = "";
+    let authVerified = false;
+
+    function showAuthQr() {
+      const email = $("email").value.trim();
+      if (!authSecret || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+      $("authQr").innerHTML = Totp.qrSvg(Totp.otpauthUri(email.toLowerCase(), authSecret));
+    }
+    $("email").addEventListener("input", showAuthQr);
+
+    $("copyKeyBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(authSecret);
+        $("copyKeyBtn").textContent = "Copied!";
+      } catch (err) {
+        $("copyKeyBtn").textContent = "Copy failed";
+      }
+      setTimeout(() => ($("copyKeyBtn").textContent = "Copy key"), 1500);
+    };
+
+    $("authCode").addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+      $("authCodeError").textContent = "";
+      e.target.classList.remove("invalid");
+    });
+
+    async function verifyAuthCode() {
+      if (authVerified) return;
+      const code = $("authCode").value;
+      const fail = (msg) => {
+        $("authCodeError").textContent = msg;
+        $("authCode").classList.add("invalid");
+        $("authCode").focus();
+      };
+      if (code.length !== 6) return fail("Enter the 6-digit code shown in your authenticator app.");
+
+      $("authVerifyBtn").disabled = true;
+      const res = await Api.post("signup_totp_check", { code });
+      $("authVerifyBtn").disabled = false;
+      if (!res.ok) {
+        fail(res.error);
+        if (res.locked) {
+          $("authCode").disabled = true;
+          $("authVerifyBtn").disabled = true;
+          Api.lockBanner(res.locked, $("authVerifyBtn"), () => {
+            $("authCode").disabled = false;
+            $("authVerifyBtn").disabled = false;
+            $("authCodeError").textContent = "";
+            $("authCode").classList.remove("invalid");
+          });
+        }
+        return;
+      }
+
+      authVerified = true;
+      $("authCode").disabled = true;
+      $("authVerifyBtn").disabled = true;
+      $("authBadge").textContent = "✓ Verified";
+      $("authBadge").classList.add("ok");
+      $("authCodeError").textContent = "";
+      $("authOk").textContent = "Authenticator connected. You can now create your account.";
+      $("formError").textContent = "";
+    }
+    $("authVerifyBtn").onclick = verifyAuthCode;
+    $("authCode").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); verifyAuthCode(); }   // don't submit the whole form
+    });
+
+    // ---------- THE 10 RECOVERY QUESTIONS ----------
+    const QUESTIONS = [
+      "What was the name of your first pet?",
+      "What is your mother’s maiden name?",
+      "What was the name of your elementary school?",
+      "In what city did your parents meet?",
+      "What was your childhood nickname?",
+      "What was the name of your favorite high school teacher?",
+      "What was the make and model of your first phone?",
+      "What was the name of the street you grew up on?",
+      "What was your dream job as a kid?",
+      "What was the first movie you watched in a cinema?"
+    ];
+
+    const questionSelect = $("question");
+    questionSelect.innerHTML =
+      '<option value="" disabled selected>Choose a recovery question</option>' +
+      QUESTIONS.map((q) => '<option value="' + q + '">' + q + "</option>").join("");
+
+    // One call gets the authenticator secret for this sign-up
+    (async () => {
+      const res = await Api.get("signup_prepare");
+      if (!res.ok) {
+        $("formError").textContent = res.error;
+        $("createBtn").disabled = true;
+        return;
+      }
+      authSecret = res.secret;
+      $("authKey").textContent = Totp.formatSecret(authSecret);
+      showAuthQr();
+    })();
+
+    // ---------- VALIDATION ----------
+    const normalize = (text) => text.trim().toLowerCase().replace(/\s+/g, " ");
+
+    function phoneDigits() {
+      let d = $("phone").value.replace(/\D/g, "");
+      if (d.startsWith("0")) d = d.slice(1);
+      return d;
+    }
+
+    const checks = {
+      lastName: () => nameProblem("lastName", "Last name", true),
+      firstName: () => nameProblem("firstName", "First name", true),
+      middleName: () => nameProblem("middleName", "Middle name", false),
+      username: () => {
+        const v = $("username").value.trim();
+        if (!v) return "Please choose a username.";
+        return /^[a-z0-9._]{3,30}$/.test(v) ? "" : "Username: 3 to 30 characters, using letters, numbers, dots and underscores.";
+      },
+      email: () => {
+        const v = $("email").value.trim();
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "" : "Please enter a valid email address.";
+      },
+      phone: () => {
+        return /^9\d{9}$/.test(phoneDigits()) ? "" : "Enter a valid PH mobile number, for example 9171234567.";
+      },
+      password: () => {
+        const v = $("password").value;
+        const missing = [];
+        if (v.length < 8) missing.push("8+ characters");
+        if (!/[a-z]/.test(v)) missing.push("a lowercase letter");
+        if (!/[A-Z]/.test(v)) missing.push("an uppercase letter");
+        if (!/\d/.test(v)) missing.push("a number");
+        if (!/[^A-Za-z0-9]/.test(v)) missing.push("a symbol");
+        return missing.length ? "Password needs " + missing.join(", ") + "." : "";
+      },
+      confirmPassword: () => {
+        const v = $("confirmPassword").value;
+        if (!v) return "Please re-enter your password.";
+        return v === $("password").value ? "" : "Passwords do not match.";
+      },
+      question: () => (questionSelect.value ? "" : "Please choose a recovery question."),
+      answer: () => (normalize($("answer").value).length >= 3 ? "" : "Please enter your answer (at least 3 characters).")
+    };
+
+    const inputIds = {
+      lastName: "lastName", firstName: "firstName", middleName: "middleName", username: "username", fullName: "lastName", email: "email", phone: "phone", password: "password",
+      confirmPassword: "confirmPassword", question: "question", answer: "answer"
+    };
+
+    function validateField(name) {
+      const msg = checks[name]();
+      $(name + "Error").textContent = msg;
+      const target = name === "phone" ? $("phoneWrap") : $(inputIds[name]);
+      if (name !== "question") target.classList.toggle("invalid", !!msg);
+      return !msg;
+    }
+
+    function validateAll() {
+      let firstBad = null;
+      Object.keys(checks).forEach((name) => {
+        if (name === "answer" && $("answerBlock").hidden) return;
+        if (!validateField(name) && !firstBad) firstBad = $(inputIds[name]);
+      });
+      if (firstBad) firstBad.focus();
+      return !firstBad;
+    }
+
+    // Check a field when the user leaves it, and re-check while fixing it
+    Object.keys(checks).forEach((name) => {
+      const el = $(inputIds[name]);
+      el.addEventListener("blur", () => {
+        if (name === "answer" && $("answerBlock").hidden) return;
+        if (el.value !== "" || $(name + "Error").textContent) validateField(name);
+      });
+      el.addEventListener("input", () => {
+        if ($(name + "Error").textContent) validateField(name);
+        if (name === "password" && $("confirmPassword").value) validateField("confirmPassword");
+        $("formError").textContent = "";
+      });
+    });
+
+    // Phone: numbers only
+    $("phone").addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 11);
+    });
+
+    // Show the answer box after choosing a question
+    questionSelect.addEventListener("change", () => {
+      validateField("question");
+      $("answerBlock").hidden = false;
+      $("answer").focus();
+    });
+
+    // ---------- CREATE ACCOUNT ----------
+    $("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("formError").textContent = "";
+
+      const formOk = validateAll();
+      if (!authVerified) {
+        $("authCodeError").textContent = "Please add the account to your authenticator app and verify a code first.";
+        if (formOk) $("authCode").focus();
+      }
+      if (!formOk || !authVerified) return;
+
+      const btn = $("createBtn");
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+
+      const res = await Api.post("signup", {
+        lastName: $("lastName").value.trim(),
+        firstName: $("firstName").value.trim(),
+        middleName: $("middleName").value.trim(),
+        username: $("username").value.trim().toLowerCase(),
+        email: $("email").value.trim().toLowerCase(),
+        phone: phoneDigits(),
+        password: $("password").value,
+        question: questionSelect.value,
+        answer: $("answer").value
+      });
+
+      if (!res.ok) {
+        const el = res.field && $(res.field + "Error");
+        if (el && res.field !== "authCode") {
+          el.textContent = res.error;
+          const input = res.field === "phone" ? $("phoneWrap") : $(inputIds[res.field] || res.field);
+          if (input) input.classList.add("invalid");
+          if (res.field === "fullName") ["firstName", "middleName"].forEach((x) => $(x).classList.add("invalid"));
+          const focusEl = $(inputIds[res.field] || res.field);
+          if (focusEl) focusEl.focus();
+        } else {
+          $("formError").textContent = res.error;
+        }
+        btn.disabled = false;
+        btn.textContent = "Create Account";
+        return;
+      }
+
+      showSuccess();
+    });
+
+    // ---------- SUCCESS POPUP ----------
+    function showSuccess() {
+      $("successModal").hidden = false;
+      $("continueBtn").focus();
+      $("continueBtn").onclick = () => {
+        $("successModal").hidden = true;
+        showPasskeyPrompt();
+      };
+    }
+
+    // ---------- PASSKEY POPUP (optional) ----------
+    function showPasskeyPrompt() {
+      const goLogin = () => { window.location.href = "index.html"; };
+      const msg = (text, type) => { $("pkMsg").textContent = text; $("pkMsg").className = "pk-msg" + (type ? " " + type : ""); };
+
+      if (!Passkey.supported()) { goLogin(); return; }   // nothing to offer on this browser
+      $("passkeyModal").hidden = false;
+      $("pkAddBtn").focus();
+
+      $("pkSkipBtn").onclick = goLogin;
+      $("pkAddBtn").onclick = async () => {
+        if ($("pkAddBtn").dataset.done) { goLogin(); return; }
+        $("pkAddBtn").disabled = true;
+        $("pkSkipBtn").disabled = true;
+        msg("Follow the prompt on your device…");
+        const res = await Passkey.register();
+        $("pkSkipBtn").disabled = false;
+        $("pkAddBtn").disabled = false;
+        if (res.ok) {
+          msg("Passkey added. You can use it from Forgot password.", "ok");
+          $("pkAddBtn").dataset.done = "1";
+          $("pkAddBtn").textContent = "Continue to log in";
+          $("pkSkipBtn").hidden = true;
+          return;
+        }
+        msg(res.error || "Something went wrong. Please try again.", "error-text");
+        if (res.expired) { $("pkAddBtn").hidden = true; $("pkSkipBtn").textContent = "Continue to log in"; }
+      };
+    }
+  </script>
+</body>
+</html>

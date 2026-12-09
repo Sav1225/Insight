@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>inSight | Welcome</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Inter", sans-serif; min-height: 100vh; }
+  </style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <main class="land">
+    <div class="logo-circle">
+      <img src="image/logo2.png" alt="inSight logo">
+      <span class="tape t1"></span><span class="tape t2"></span>
+    </div>
+    <h1>Two ways in. <em style="font-style:normal;background:linear-gradient(90deg,#ff5fa2,#f5c24a);-webkit-background-clip:text;background-clip:text;color:transparent">One inSight.</em></h1>
+    <p class="hsub">Choose which version of the login you want to try.</p>
+
+    <div class="choices">
+      <div class="choice m" id="choiceMfa">
+        <span class="tag">RECOMMENDED</span>
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>With MFA</h3>
+        <p>Password plus a second step to prove it's really you.</p>
+        <div class="pills"><span>Authenticator</span><span>Passkey</span><span>Email</span><span>SMS</span></div>
+        <a class="go" id="startMfa" href="index.html">Continue with MFA</a>
+      </div>
+
+      <div class="choice" id="choiceNoMfa">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
+        <h3>Without MFA</h3>
+        <p>Standard login with only your email and password, for comparison.</p>
+        <div class="pills"><span>Email</span><span>Password</span></div>
+        <a class="out" id="startNoMfa" href="login-nomfa.html">Continue without MFA</a>
+      </div>
+    </div>
+    <p class="foot">inSight | Information Security project</p>
+  </main>
+</body>
+</html>

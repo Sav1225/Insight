@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>inSight | Use your passkey</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+      color: #1f2937;
+      background: linear-gradient(90deg, #8b3150 0%, #6b1f3d 50%, #2e1020 100%);
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 40px;
+      gap: 24px;
+    }
+
+    .form-side { display: flex; justify-content: center; }
+    .brand-side { display: flex; justify-content: center; }
+
+    /* ---------- CARD ---------- */
+    .card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      padding: 32px 30px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      background:
+        radial-gradient(circle at 0% 0%, #fde3f0 0%, rgba(253, 227, 240, 0) 36%),
+        radial-gradient(circle at 100% 100%, #fde3f0 0%, rgba(253, 227, 240, 0) 38%),
+        #ffffff;
+    }
+
+    h1 { text-align: center; font-size: 22px; font-weight: 700; color: #1f2937; }
+
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      font-size: 12px;
+      margin: 8px 0 20px;
+    }
+
+    /* ---------- QR BOX ---------- */
+    .qr-box {
+      width: 144px;
+      height: 144px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .qr-box svg { width: 108px; height: 108px; display: block; }
+
+    .qr-caption {
+      text-align: center;
+      font-size: 10px;
+      color: #9ca3af;
+      margin-top: 8px;
+    }
+
+    /* ---------- CODE BOXES ---------- */
+    .code-label {
+      display: block;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 24px 0 10px;
+    }
+
+    .code-row {
+      display: flex;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 8px;
+    }
+
+    .code-box {
+      width: 41px;
+      height: 41px;
+      padding: 0;
+      text-align: center;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 600;
+      color: #2b1420;
+      background: #ffffff;
+      border: 1px solid #e3e5ea;
+      border-radius: 8px;
+    }
+    .code-box:focus {
+      outline: none;
+      border-color: #7a1d41;
+      box-shadow: 0 0 0 1px #7a1d41;
+    }
+    .code-row.has-error .code-box {
+      border-color: #b91c1c;
+      box-shadow: none;
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 11px;
+      min-height: 16px;
+      margin-bottom: 8px;
+    }
+    .hint.error-text { color: #b91c1c; }
+    .hint.ok { color: #15803d; }
+
+    /* ---------- BUTTON + LINKS ---------- */
+    .btn-verify {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #7a1d41;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-verify:hover { background: #631634; }
+
+    .alt-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #7a1d41;
+      text-decoration: none;
+    }
+    .alt-link:hover { text-decoration: underline; }
+
+    .signup {
+      text-align: center;
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 28px;
+    }
+    .signup a { color: #6b1f3d; font-weight: 700; text-decoration: none; }
+
+    /* ---------- RIGHT SIDE: WHITE LOGO CIRCLE ---------- */
+       .logo-circle {
+      width: 270px;
+      height: 270px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffd6ec 100%);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* ---------- MOBILE ---------- */
+    @media (max-width: 800px) {
+      .page { grid-template-columns: 1fr; padding: 20px; }
+      .brand-side { order: -1; }
+      .logo-circle { width: 160px; height: 160px; }
+      .card { padding: 28px 20px; }
+    }
+  </style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+
+<body>
+  <main class="page">
+
+    <!-- LEFT: passkey card -->
+    <section class="form-side">
+      <div class="card">
+        <h1>Scan the QR code</h1>
+        <p class="subtitle">Press the button, then scan the QR code your browser shows with<br>the phone where you saved your inSight passkey.</p>
+
+        <div class="qr-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#6b1f3d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M17 20h4"/></svg></div>
+        <p class="qr-caption">Confirm with your phone’s fingerprint, face or PIN</p>
+
+        <p class="hint" id="pkHint" role="status">Press the button to show the QR code.</p>
+
+        <button type="button" class="btn-verify" id="pkBtn" disabled>Show QR code</button>
+
+        <a href="forgot.html" class="alt-link" id="differentMethod">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#7a1d41" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M11 6l-6 6 6 6"/>
+          </svg>
+          Use a different recovery method
+        </a>
+
+        <p class="signup">Need help? <a href="#" id="contactSupport">Contact support</a></p>
+      </div>
+    </section>
+
+    <!-- RIGHT: logo in white circle -->
+    <section class="brand-side">
+      <div class="logo-circle">
+        <img src="image/logo2.png" alt="inSight logo">
+        <span class="tape t1"></span><span class="tape t2"></span>
+      </div>
+      <div class="hl">One more <em>step.</em></div>
+      <p class="hsub">Verify it's really you to continue.</p>
+    </section>
+
+  </main>
+
+  <script src="api.js?v=5"></script>
+  <script src="passkey.js?v=4"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const hint = $("pkHint"), btn = $("pkBtn");
+    let usable = false, lockTimer = null, back = "forgot.html";
+
+    function setHint(text, type) { hint.textContent = text; hint.className = "hint" + (type ? " " + type : ""); }
+
+    function startLock(seconds) {
+      setHint("Too many failed attempts. Try again in " + seconds + "s.", "error-text");
+      Api.lockBanner(seconds, btn, () => {
+        setHint("Press the button to show the QR code.");
+        if (usable) btn.disabled = false;
+      });
+      btn.disabled = true;
+      setHint("Too many failed attempts.", "error-text");
+    }
+
+    // Reachable from login (verify-method.html) or Forgot password: the server must know who this is.
+    Api.get("verify_state").then((st) => {
+      if (!st.ok) { window.location.replace(back); return; }
+      if (st.flow === "login") {
+        back = "verify-method.html";
+        $("differentMethod").lastChild.textContent = " Use a different verification method";
+        $("differentMethod").href = back;
+      }
+      if (!Passkey.supported()) {
+        setHint("This browser doesn’t support passkeys. Please use a different method.", "error-text");
+        return;
+      }
+      usable = true;
+      btn.disabled = false;
+    });
+
+    btn.addEventListener("click", async () => {
+      if (!usable) return;
+      btn.disabled = true;
+      setHint("Waiting for your phone…");
+      const res = await Passkey.authenticate();
+
+      if (res.ok) {
+        usable = false;
+        setHint(res.next === "dashboard.html" ? "Passkey verified! Redirecting to your dashboard..." : "Passkey verified! Taking you to set a new password...", "ok");
+        setTimeout(() => { window.location.href = res.next; }, 800);
+        return;
+      }
+      if (res.expired) { window.location.replace(back); return; }
+      if (res.noPasskey) { usable = false; setHint(res.error, "error-text"); return; }
+      if (res.status === 429 || res.locked) { startLock(res.locked || 60); return; }
+      setHint(res.error || "Something went wrong. Please try again.", "error-text");
+      btn.disabled = false;
+    });
+  </script>
+  </body>
+</html>
