@@ -284,7 +284,7 @@ function lock_left(string $scope): int
 }
 
 /** Records a failed try. Returns the number of tries left (0 = now locked, see lock_last() for how long). */
-function lock_fail(string $scope, int $max, int $lockSeconds, bool $escalate = true): int
+function lock_fail(string $scope, int $max, int $lockSeconds, bool $escalate = true, int $forgetAfter = LOCK_FORGET_AFTER): int
 {
     $key = scope_key($scope);
     $pdo = db();
@@ -297,7 +297,7 @@ function lock_fail(string $scope, int $max, int $lockSeconds, bool $escalate = t
 
         $fails = $row ? (int)$row['fails'] : 0;
         $strikes = $row ? (int)$row['strikes'] : 0;
-        if ($row && $strikes > 0 && time() - (int)$row['locked_until'] > LOCK_FORGET_AFTER) { $strikes = 0; $fails = 0; }
+        if ($row && $strikes > 0 && time() - (int)$row['locked_until'] > $forgetAfter) { $strikes = 0; $fails = 0; }
 
         $fails++;
         $threshold = ($escalate && $strikes > 0) ? 1 : $max;       // after a lock, the very next wrong try locks again
