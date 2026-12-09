@@ -7,7 +7,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # Let api/.htaccess (blocks the PHP helper files) take effect
-RUN printf '<Directory /var/www/html>\n  AllowOverride All\n  Options -Indexes\n</Directory>\nServerTokens Prod\nServerSignature Off\n' > /etc/apache2/conf-available/insight.conf \
+RUN printf '<Directory /var/www/html>\n  AllowOverride All\n  Options -Indexes\n  DirectoryIndex landing.html index.html\n</Directory>\nServerTokens Prod\nServerSignature Off\n' > /etc/apache2/conf-available/insight.conf \
  && a2enconf insight
 
 COPY public/ /var/www/html/
