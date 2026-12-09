@@ -56,8 +56,8 @@ function settings_verify_change(array $u, string $t, bool $nomfa, string $kind, 
         } else {
             $sc = $nomfa ? 'smssend:' . $u['id'] : 'smssend:mfa:' . $u['id'];
             $wait = lock_left($sc);
-            if ($wait > 0) fail('Too many codes were requested. Try again in ' . (int)ceil($wait / 60) . ' minute(s).', 429, ['locked' => $wait]);
-            lock_fail($sc, (int)SMS_MAX_PER_HOUR, 3600, false);
+            if ($wait > 0) fail('Too many codes were requested. ' . lock_text($wait), 429, ['locked' => $wait]);
+            lock_fail($sc, (int)SMS_MAX_PER_HOUR, 60);
             if (!send_otp_sms($value, $c, 'otp')) fail('We could not send the text message right now. Please try again in a moment.', 502);
         }
         $_SESSION['chg'] = ['uid' => (int)$u['id'], 'kind' => $kind, 'value' => $value, 'hash' => password_hash($c, PASSWORD_DEFAULT),
